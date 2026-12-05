@@ -15,6 +15,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../constants/colors.dart';
 import '../../constants/firebaseRef.dart';
+import '../../constants/fonts.dart';
 import '../../constants/theme.dart';
 import '../../controllers/localization.dart';
 import '../../controllers/reminderController.dart';
@@ -340,8 +341,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               title: "Appearance".tr,
                               subtitle: "Light, dark or match your phone".tr,
                               trailing: GetBuilder<AppearanceController>(
-                                builder: (appearance) =>
-                                    _buildAppearanceDropdown(appearance),
+                                builder: (appearance) => _buildChoiceDropdown(
+                                  options: AppearanceController.modes,
+                                  value: appearance.mode,
+                                  onChanged: appearance.setMode,
+                                ),
+                              ),
+                            ),
+                            _SettingsRow(
+                              icon: Icons.font_download_rounded,
+                              seed: const Color(0xFF00897B),
+                              title: "Arabic font".tr,
+                              subtitle: "Style of the dua text".tr,
+                              trailing: GetBuilder<ThemeController>(
+                                builder: (theme) => _buildChoiceDropdown(
+                                  options: AppFonts.scripts,
+                                  value: theme.arabicScript,
+                                  onChanged: theme.setArabicScript,
+                                ),
                               ),
                             ),
                           ],
@@ -396,6 +413,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             if (donations.settings.settings)
                               _SettingsRow(
                                 icon: Icons.volunteer_activism_rounded,
+                                image: const LearningSoulsLogo(size: 32),
                                 seed: kDonateSeed,
                                 title: "Donate".tr,
                                 subtitle: "Support LearningSouls".tr,
@@ -534,11 +552,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// Light, dark or the phone's setting, in the language picker's style.
-  Widget _buildAppearanceDropdown(AppearanceController appearance) {
+  /// A short list of options (stored value → label), in the language
+  /// picker's style: appearance, Arabic font.
+  Widget _buildChoiceDropdown({
+    required Map<String, String> options,
+    required String value,
+    required void Function(String) onChanged,
+  }) {
     return DropdownButtonHideUnderline(
       child: DropdownButton<String>(
-        value: appearance.mode,
+        value: value,
         isDense: true,
         icon: Icon(
           Icons.expand_more_rounded,
@@ -549,17 +572,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
         borderRadius: AppRadius.cardAll,
         style: TextStyle(color: AppText.onPageMuted, fontSize: 13),
         selectedItemBuilder: (context) => [
-          for (final label in AppearanceController.modes.values)
+          for (final label in options.values)
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: Text(label.tr),
             ),
         ],
         items: [
-          for (final MapEntry(key: mode, value: label)
-              in AppearanceController.modes.entries)
+          for (final MapEntry(key: option, value: label) in options.entries)
             DropdownMenuItem<String>(
-              value: mode,
+              value: option,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -567,7 +589,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     label.tr,
                     style: TextStyle(color: AppText.onPage, fontSize: 15),
                   ),
-                  if (mode == appearance.mode) ...[
+                  if (option == value) ...[
                     const SizedBox(width: AppSpace.sm),
                     const Icon(
                       Icons.check_rounded,
@@ -579,8 +601,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
         ],
-        onChanged: (value) {
-          if (value != null) appearance.setMode(value);
+        onChanged: (selected) {
+          if (selected != null && selected != value) onChanged(selected);
         },
       ),
     );
@@ -790,6 +812,7 @@ class _SettingsGroup extends StatelessWidget {
 class _SettingsRow extends StatelessWidget {
   const _SettingsRow({
     required this.icon,
+    this.image,
     required this.seed,
     required this.title,
     required this.subtitle,
@@ -799,6 +822,9 @@ class _SettingsRow extends StatelessWidget {
   });
 
   final IconData icon;
+
+  /// Shown in place of [icon], such as a logo.
+  final Widget? image;
   final Color seed;
   final String title;
   final String subtitle;
@@ -830,7 +856,8 @@ class _SettingsRow extends StatelessWidget {
                 gradient: AppGradient.forSeed(seed),
                 borderRadius: AppRadius.smAll,
               ),
-              child: Icon(icon, color: AppText.onSurface, size: 20),
+              alignment: Alignment.center,
+              child: image ?? Icon(icon, color: AppText.onSurface, size: 20),
             ),
             const SizedBox(width: AppSpace.md + 2),
             Expanded(

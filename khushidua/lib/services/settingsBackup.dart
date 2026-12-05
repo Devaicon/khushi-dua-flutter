@@ -42,6 +42,7 @@ abstract final class SettingsBackup {
     UserController.kLanguageKey,
     'appearance',
     'selectedAgeGroup',
+    'arabicScript',
     // Prayer times.
     'calculationMethod',
     'juristicMethod',

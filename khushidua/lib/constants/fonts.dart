@@ -20,6 +20,22 @@ abstract final class AppFonts {
   static const String naskh = 'naskh';
   static const List<String> fallback = [naskh];
 
+  /// The reader's choice of script for duas and other Arabic text, set in
+  /// Settings and kept by ThemeController: [indoPak] (Noor-e-Huda, the
+  /// style read in South Asia) or [madani] (Noto Naskh, the style of
+  /// Arab-printed mushafs).
+  static const String indoPak = 'indopak';
+  static const String madani = 'arabic';
+  static const Map<String, String> scripts = {
+    indoPak: 'Indo-Pak',
+    madani: 'Arabic',
+  };
+  static String script = indoPak;
+
+  /// The family for duas and other text that is Arabic whatever the app
+  /// language, in the reader's chosen script.
+  static String get quran => script == madani ? naskh : arabic;
+
   /// Smallest line height, as a multiple of font size, that keeps a line's
   /// tallest marks and deepest tails off the lines around it. Measured on
   /// the app's own strings: Nastaleeq stacks rise 1.22em over a 0.96em

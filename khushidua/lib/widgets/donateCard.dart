@@ -16,6 +16,32 @@ const Set<String> _rtlLanguages = {'Arabic', 'Sindhi', 'Urdu'};
 void openDonate() =>
     Get.to(() => const DonateScreen(), transition: Transition.downToUp);
 
+/// The LearningSouls logo on a white disc, for the donate buttons: the disc
+/// keeps its colours readable on the donation pink and in dark mode.
+class LearningSoulsLogo extends StatelessWidget {
+  const LearningSoulsLogo({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      padding: EdgeInsets.all(size * 0.04),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+      ),
+      child: Image.asset(
+        'assets/images/learningSoulsLogo.png',
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+      ),
+    );
+  }
+}
+
 /// The "Support LearningSouls" invitation shown on the home, search and
 /// prayer screens.
 ///
@@ -42,18 +68,7 @@ class DonateCard extends StatelessWidget {
             : cardDecoration(kDonateSeed),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpace.sm),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.18),
-                borderRadius: AppRadius.smAll,
-              ),
-              child: const Icon(
-                Icons.volunteer_activism_rounded,
-                color: AppText.onSurface,
-                size: 20,
-              ),
-            ),
+            const LearningSoulsLogo(size: 44),
             const SizedBox(width: AppSpace.md),
             Expanded(
               child: GetBuilder<DonationController>(

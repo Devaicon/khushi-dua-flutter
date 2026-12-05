@@ -569,11 +569,7 @@ class _DonatePill extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.volunteer_activism_rounded,
-                color: Colors.white,
-                size: 16,
-              ),
+              const LearningSoulsLogo(size: 22),
               const SizedBox(width: 6),
               Text(
                 "Donate".tr,

@@ -99,7 +99,7 @@ class _SalahBannerState extends State<SalahBanner> {
                           Text(
                             arabic,
                             style: TextStyle(
-                              fontFamily: AppFonts.arabic,
+                              fontFamily: AppFonts.quran,
                               fontFamilyFallback: AppFonts.fallback,
                               color: Colors.white.withOpacity(0.85),
                               fontSize: 14,

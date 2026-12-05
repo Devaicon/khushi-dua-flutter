@@ -457,8 +457,50 @@ class _DuaTileState extends State<DuaTile> {
     );
   }
 
+  /// The list this tile scrolls in, watched so the dua's audio stops once
+  /// the tile is scrolled off screen.
+  ScrollPosition? _scrollPosition;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position != _scrollPosition) {
+      _scrollPosition?.removeListener(_stopAudioIfOffScreen);
+      _scrollPosition = position?..addListener(_stopAudioIfOffScreen);
+    }
+  }
+
+  bool get _isPlayingThisDua {
+    final audio = Get.find<AudioController>();
+    return audio.currentlyPlayingDuaId == widget.dua.id &&
+        audio.currentlyPlayingPath.isNotEmpty;
+  }
+
+  void _stopAudioIfOffScreen() {
+    if (!mounted || !_isPlayingThisDua) return;
+    final tile = context.findRenderObject();
+    final list = Scrollable.maybeOf(context)?.context.findRenderObject();
+    if (tile is! RenderBox || list is! RenderBox) return;
+    if (!tile.attached || !list.attached) return;
+
+    final tileTop = tile.localToGlobal(Offset.zero).dy;
+    final tileBottom = tileTop + tile.size.height;
+    final listTop = list.localToGlobal(Offset.zero).dy;
+    // Under the pinned app bar counts as off screen.
+    final visibleTop =
+        listTop + MediaQuery.paddingOf(context).top + kToolbarHeight;
+    final visibleBottom = listTop + list.size.height;
+    if (tileBottom <= visibleTop || tileTop >= visibleBottom) {
+      Get.find<AudioController>().stop();
+    }
+  }
+
   @override
   void dispose() {
+    _scrollPosition?.removeListener(_stopAudioIfOffScreen);
+    // Leaving the section, or the tile dropped far off screen.
+    if (_isPlayingThisDua) Get.find<AudioController>().stop();
     _audioRecorder.dispose();
     super.dispose();
   }
@@ -960,7 +1002,7 @@ class _DuaTileState extends State<DuaTile> {
                                 fontWeight: FontWeight.bold,
                                 fontSize: 22,
                                 color: _recordInk,
-                                fontFamily: AppFonts.arabic,
+                                fontFamily: AppFonts.quran,
                                 fontFamilyFallback: AppFonts.fallback,
                               ),
                               textAlign: TextAlign.center,
@@ -1368,11 +1410,11 @@ class _DuaTileState extends State<DuaTile> {
                                     const SizedBox(height: 20),
                                     Text(
                                       widget.dua.arabic,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: Colors.white,
                                         fontSize: 22,
                                         fontWeight: FontWeight.bold,
-                                        fontFamily: AppFonts.arabic,
+                                        fontFamily: AppFonts.quran,
                                         fontFamilyFallback: AppFonts.fallback,
                                         height: AppFonts.arabicMinHeight,
                                       ),
@@ -1707,7 +1749,7 @@ class _DuaTileState extends State<DuaTile> {
                                   ? themeController.textSize
                                   : themeController.textSize * 1.15,
                               height: 2.0,
-                              fontFamily: AppFonts.arabic,
+                              fontFamily: AppFonts.quran,
                               fontFamilyFallback: AppFonts.fallback,
                               fontWeight: FontWeight.w400,
                             ),

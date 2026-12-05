@@ -976,7 +976,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                 Text(
                   arabic,
                   style: TextStyle(
-                    fontFamily: AppFonts.arabic,
+                    fontFamily: AppFonts.quran,
                     fontFamilyFallback: AppFonts.fallback,
                     fontSize: 22,
                     color: AppText.onSurfaceMuted,
@@ -1221,7 +1221,7 @@ class _NamazTileState extends State<NamazTile> {
                       Text(
                         namaz.arabicName,
                         style: TextStyle(
-                          fontFamily: AppFonts.arabic,
+                          fontFamily: AppFonts.quran,
                           fontFamilyFallback: AppFonts.fallback,
                           fontSize: 15,
                           color: AppText.onPageMuted,

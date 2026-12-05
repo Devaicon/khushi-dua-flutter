@@ -195,7 +195,7 @@ class _SalahReminderSettingsState extends State<SalahReminderSettings> {
               Text(
                 arabicPrayerName(prayer),
                 style: TextStyle(
-                  fontFamily: AppFonts.arabic,
+                  fontFamily: AppFonts.quran,
                   fontFamilyFallback: AppFonts.fallback,
                   color: AppText.onPageMuted,
                   fontSize: 15,
