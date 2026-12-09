@@ -192,8 +192,8 @@ class _SalahReminderSettingsState extends State<SalahReminderSettings> {
                 ),
               ),
               const SizedBox(width: AppSpace.sm),
-              Text(
-                arabicPrayerName(prayer),
+              Text.rich(
+                AppFonts.quranSpan(arabicPrayerName(prayer)),
                 style: TextStyle(
                   fontFamily: AppFonts.quran,
                   fontFamilyFallback: AppFonts.fallback,

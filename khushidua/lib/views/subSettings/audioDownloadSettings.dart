@@ -108,7 +108,7 @@ class _AudioDownloadSettingsState extends State<AudioDownloadSettings> {
   Widget _buildIntro() {
     return Container(
       padding: const EdgeInsets.all(AppSpace.lg),
-      decoration: cardDecoration(kBrandNavy),
+      decoration: cardDecoration(kBrand),
       child: Row(
         children: [
           const Icon(

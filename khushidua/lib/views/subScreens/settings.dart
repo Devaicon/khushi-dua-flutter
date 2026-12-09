@@ -625,7 +625,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           borderRadius: BorderRadius.circular(28),
           child: Ink(
             padding: const EdgeInsets.all(AppSpace.xl),
-            decoration: cardDecoration(kBrandNavy, radius: 28),
+            decoration: cardDecoration(kBrand, radius: 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

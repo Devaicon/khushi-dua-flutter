@@ -39,7 +39,7 @@ String duaCountLabel(int count) =>
 /// The recording dialog's purple, as text and icons: deep on the light theme,
 /// lightened on the dark one where the deep shade would disappear.
 Color get _recordInk =>
-    AppPalette.isDark ? const Color(0xFFB39DDB) : const Color(0xff2A158F);
+    AppPalette.isDark ? kBrandInkDark : kBrandInk;
 
 class OpenDuasScreen extends StatefulWidget {
   final SubCategoryModel _subCategoryModel;
@@ -55,7 +55,7 @@ class OpenDuasScreen extends StatefulWidget {
   const OpenDuasScreen(
     this._subCategoryModel, {
     super.key,
-    this.color = rpurple,
+    this.color = kBrand,
     this.scrollToNumber,
   });
 
@@ -996,8 +996,8 @@ class _DuaTileState extends State<DuaTile> {
                           ),
                           child: Directionality(
                             textDirection: TextDirection.rtl,
-                            child: Text(
-                              widget.dua.arabic,
+                            child: Text.rich(
+                              AppFonts.quranSpan(widget.dua.arabic),
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 22,
@@ -1194,7 +1194,7 @@ class _DuaTileState extends State<DuaTile> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: dialogIsRecording
                         ? Colors.red
-                        : Color(0xff2A158F),
+                        : kBrandInk,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 12,
@@ -1408,8 +1408,8 @@ class _DuaTileState extends State<DuaTile> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     const SizedBox(height: 20),
-                                    Text(
-                                      widget.dua.arabic,
+                                    Text.rich(
+                                      AppFonts.quranSpan(widget.dua.arabic),
                                       style: TextStyle(
                                         color: Colors.white,
                                         fontSize: 22,
@@ -1513,17 +1513,15 @@ class _DuaTileState extends State<DuaTile> {
                               colors: _isSharing
                                   ? [Colors.grey, Colors.grey.shade400]
                                   : [
-                                      const Color(0xff4A3AFF),
-                                      const Color(0xff2A158F),
+                                      kBrand,
+                                      kBrandInk,
                                     ],
                             ),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               if (!_isSharing)
                                 BoxShadow(
-                                  color: const Color(
-                                    0xff2A158F,
-                                  ).withOpacity(0.3),
+                                  color: kBrandInk.withOpacity(0.3),
                                   blurRadius: 12,
                                   offset: const Offset(0, 6),
                                 ),
@@ -1653,7 +1651,7 @@ class _DuaTileState extends State<DuaTile> {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: const BoxDecoration(
-              color: Color(0xff2A158F),
+              color: kBrandInk,
               shape: BoxShape.circle,
             ),
             child: Text(
@@ -1739,8 +1737,8 @@ class _DuaTileState extends State<DuaTile> {
                             isNarrow ? 16 : 20,
                           ),
                           color: widget.color.withValues(alpha: 0.06),
-                          child: Text(
-                            widget.dua.arabic,
+                          child: Text.rich(
+                            AppFonts.quranSpan(widget.dua.arabic),
                             textAlign: TextAlign.center,
                             textDirection: TextDirection.rtl,
                             style: TextStyle(

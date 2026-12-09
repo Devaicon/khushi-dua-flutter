@@ -122,7 +122,7 @@ class DonateCard extends StatelessWidget {
               child: Text(
                 "Donate".tr,
                 style: TextStyle(
-                  color: onDark ? kBrandNavy : kDonateSeed.inkOnWhite,
+                  color: onDark ? kBrandInk : kDonateSeed.inkOnWhite,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                 ),

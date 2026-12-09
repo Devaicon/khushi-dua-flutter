@@ -21,18 +21,24 @@ const Color rgreen = Color(0xFFA5D6A7); // More vibrant green
 const Color rpurpleShade = Color(0xFFC5CAE9);
 const Color rblueshade = Color(0xFF81D4FA);
 const Color ryellow = Color(0xFFFFF59D); // More vibrant yellow
-/// The brand navy, for fills: cards, buttons, selected states. It stays navy
-/// in dark mode, where it still carries white text.
-const Color kBrandNavy = Color(0xFF1A237E);
+/// The brand blue, for fills: cards, buttons, selected states, in both
+/// themes. Cards darken it a little for their white text (seedForWhiteText).
+const Color kBrand = Color(0xFF129DD6);
 
-/// Navy for small filled controls — buttons, selected pills, badges. On a
-/// dark page navy is too close to the background, so it brightens to indigo.
-Color get brandFill => AppPalette.isDark ? const Color(0xFF3F51B5) : kBrandNavy;
+/// The brand blue deepened for text and icons on white: [kBrand] itself is
+/// too light to read there (3:1), this is 5.6:1.
+const Color kBrandInk = Color(0xFF0E6F9B);
+
+/// The brand blue lightened for text and icons on the dark page.
+const Color kBrandInkDark = Color(0xFF7FCBF0);
+
+/// The brand blue for small filled controls — buttons, selected pills,
+/// badges. It reads on the dark page too, so it is the same in both themes.
+Color get brandFill => kBrand;
 
 /// The brand colour as ink: text and icons on the page, and the tints made
-/// from it. Navy on light pages; a pale indigo on dark ones, where navy text
-/// would vanish.
-Color get rbluedark => AppPalette.isDark ? const Color(0xFFC5CAE9) : kBrandNavy;
+/// from it. Deep blue on light pages, pale blue on dark ones.
+Color get rbluedark => AppPalette.isDark ? kBrandInkDark : kBrandInk;
 
 // Premium Accent Colors
 const Color rAccentGold = Color(0xFFFFD700);

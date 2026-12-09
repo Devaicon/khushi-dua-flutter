@@ -3,7 +3,7 @@ description: "A new Flutter project."
 
 publish_to: "none"
 
-version: 1.6.0+34
+version: 1.6.0+35
 
 environment:
   sdk: ^3.8.1
@@ -85,6 +85,13 @@ flutter:
     - family: urdu
       fonts:
         - asset: assets/fonts/JameelNooriNastaleeq-Regular.ttf
+    # KFGQPC HAFS Uthmanic Script v0.18 (King Fahd Glorious Quran Printing
+    # Complex), supplied by the client as UthmanicHafs1Ver18.woff2 and
+    # converted unmodified to TTF, since Flutter cannot load WOFF2. Used for
+    # duas when the reader picks the "Arabic" style in Settings.
+    - family: hafs
+      fonts:
+        - asset: assets/fonts/UthmanicHafs-Regular.ttf
     # Noto Naskh Arabic (SIL OFL, see assets/fonts/OFL.txt): fallback for
     # the few characters the two fonts above lack (digits, alef wasla,
     # tatweel in Urdu), so they never come from the device font.

@@ -270,11 +270,13 @@ ThemeData buildAppTheme() {
   final String? font = AppFonts.current;
   final scheme =
       ColorScheme.fromSeed(
-        seedColor: kBrandNavy,
+        seedColor: kBrand,
         brightness: dark ? Brightness.dark : Brightness.light,
       ).copyWith(
-        primary: dark ? const Color(0xFF9FA8DA) : kBrandNavy,
-        onPrimary: dark ? kBrandNavy : Colors.white,
+        // Text buttons and sliders draw in primary, so it is the readable
+        // ink shade rather than the light brand blue itself.
+        primary: dark ? kBrandInkDark : kBrandInk,
+        onPrimary: dark ? const Color(0xFF06344A) : Colors.white,
         surface: AppSurface.card,
         onSurface: rtext,
       );
@@ -342,7 +344,7 @@ ThemeData buildAppTheme() {
       thumbColor: const WidgetStatePropertyAll(Colors.white),
       trackColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected)
-            ? (dark ? const Color(0xFF5C6BC0) : kBrandNavy)
+            ? kBrand
             : (dark ? const Color(0xFF3A3F57) : Colors.grey.shade400),
       ),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
@@ -356,7 +358,7 @@ ThemeData buildAppTheme() {
     ),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? kBrandNavy : null,
+        (s) => s.contains(WidgetState.selected) ? kBrand : null,
       ),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: rbluedark),

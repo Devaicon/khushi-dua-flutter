@@ -60,7 +60,7 @@ class _SalahBannerState extends State<SalahBanner> {
           margin: EdgeInsets.only(top: widget.topGap, bottom: widget.bottomGap),
           padding: const EdgeInsets.all(AppSpace.lg),
           decoration: BoxDecoration(
-            gradient: AppGradient.forSeed(kBrandNavy),
+            gradient: AppGradient.forSeed(kBrand),
             borderRadius: BorderRadius.circular(18),
           ),
           child: Row(
@@ -96,8 +96,8 @@ class _SalahBannerState extends State<SalahBanner> {
                         ),
                         if (arabic.isNotEmpty) ...[
                           const SizedBox(width: 8),
-                          Text(
-                            arabic,
+                          Text.rich(
+                            AppFonts.quranSpan(arabic),
                             style: TextStyle(
                               fontFamily: AppFonts.quran,
                               fontFamilyFallback: AppFonts.fallback,

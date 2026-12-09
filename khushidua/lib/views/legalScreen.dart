@@ -305,9 +305,7 @@ class _InlineTextState extends State<_InlineText> {
             text: url,
             recognizer: recognizer,
             style: TextStyle(
-              color: AppPalette.isDark
-                  ? const Color(0xFF9FA8DA)
-                  : const Color(0xFF3949AB),
+              color: rbluedark,
               decoration: TextDecoration.underline,
             ),
           ),

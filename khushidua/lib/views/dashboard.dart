@@ -144,7 +144,7 @@ class _DashboardState extends State<Dashboard>
       (c) => c.id == categoryId,
     );
     if (matches.isEmpty) return;
-    Get.to(() => CategoryDetailScreen(matches.first, kBrandNavy));
+    Get.to(() => CategoryDetailScreen(matches.first, kBrand));
   }
 
   void _onItemTapped(int index) {

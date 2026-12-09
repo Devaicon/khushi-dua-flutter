@@ -211,7 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return GetBuilder<ReminderController>(
       builder: (reminder) {
         final isOn = reminder.azkarEnabled;
-        final accent = isOn ? rpurple : const Color(0xFF9AA0B4);
+        final accent = isOn ? kBrand : const Color(0xFF9AA0B4);
 
         return InkWell(
           onTap: () => Get.to(

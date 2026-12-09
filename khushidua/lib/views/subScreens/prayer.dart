@@ -906,7 +906,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpace.xl - 4),
-      decoration: cardDecoration(kBrandNavy),
+      decoration: cardDecoration(kBrand),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -973,8 +973,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
               ),
               if (arabic.isNotEmpty) ...[
                 const SizedBox(width: AppSpace.md),
-                Text(
-                  arabic,
+                Text.rich(
+                  AppFonts.quranSpan(arabic),
                   style: TextStyle(
                     fontFamily: AppFonts.quran,
                     fontFamilyFallback: AppFonts.fallback,
@@ -1218,8 +1218,8 @@ class _NamazTileState extends State<NamazTile> {
                     ),
                     if (namaz.arabicName.isNotEmpty) ...[
                       const SizedBox(width: AppSpace.sm),
-                      Text(
-                        namaz.arabicName,
+                      Text.rich(
+                        AppFonts.quranSpan(namaz.arabicName),
                         style: TextStyle(
                           fontFamily: AppFonts.quran,
                           fontFamilyFallback: AppFonts.fallback,
