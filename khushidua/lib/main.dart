@@ -12,6 +12,7 @@ import 'controllers/initController.dart';
 import 'controllers/themeController.dart';
 import 'controllers/userController.dart';
 import 'services/legacyAccountMigration.dart';
+import 'services/pictureCache.dart';
 import 'services/reminderService.dart';
 import 'controllers/localization.dart';
 import 'firebase_options.dart';
@@ -47,6 +48,8 @@ void main() async {
   // Likewise the appearance, so a dark-mode reader never sees a light flash.
   await AppearanceController.loadSaved();
   Get.put(AppearanceController(), permanent: true);
+  // Finds the picture cache, so cached category icons draw in the first frame.
+  await PictureCache.init();
 
   runApp(const MyApp());
 

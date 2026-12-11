@@ -12,6 +12,7 @@ import '../helpers/contentVersion.dart';
 import '../models/categoryModel.dart';
 import '../models/duaModel.dart';
 import '../models/subCategoryModel.dart';
+import 'pictureCache.dart';
 
 /// Loads categories, subcategories and duas, from the device cache whenever
 /// nothing has changed.
@@ -102,12 +103,18 @@ class ContentRepository {
     ]);
 
     final categories = Get.find<CategoryController>();
-    categories.replaceCategories(
-      results[0].docs.map((d) => CategoryModel.fromMap(d.data())).toList(),
-    );
-    categories.replaceSubCategories(
-      results[1].docs.map((d) => SubCategoryModel.fromMap(d.data())).toList(),
-    );
+    final categoryList =
+        results[0].docs.map((d) => CategoryModel.fromMap(d.data())).toList();
+    final sectionList =
+        results[1].docs.map((d) => SubCategoryModel.fromMap(d.data())).toList();
+    // Start every icon downloading now, before a screen asks for it. Not
+    // awaited: the content must not wait on pictures.
+    unawaited(PictureCache.prefetch([
+      for (final c in categoryList) c.logo,
+      for (final s in sectionList) s.image,
+    ]));
+    categories.replaceCategories(categoryList);
+    categories.replaceSubCategories(sectionList);
     Get.find<DuaController>().replaceDuas(
       results[2].docs.map((d) => DuaModel.fromMap(d.data())).toList(),
     );

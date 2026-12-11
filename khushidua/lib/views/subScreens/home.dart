@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:khushidua/controllers/categoryController.dart';
 
+import '../../animations/fadeInAnimationBTT.dart';
 import '../../animations/fadeInAnimationTTB.dart';
 import '../../constants/colors.dart';
 import '../../constants/theme.dart';
@@ -110,10 +111,18 @@ class _HomeScreenState extends State<HomeScreen> {
                               index,
                             ) {
                               final category = filteredCategories[index];
-                              return CategoryTile(
-                                colors[index % colors.length],
-                                category,
-                                ageGroup: themeController.selectedAgeGroup,
+                              // Tiles rise in a quick cascade, row by row,
+                              // which also covers any icon still loading.
+                              return FadeInAnimationBTT(
+                                key: ValueKey(category.id),
+                                delay: (index ~/ 3 + index % 3 * 0.5)
+                                    .clamp(0, 8)
+                                    .toDouble(),
+                                child: CategoryTile(
+                                  colors[index % colors.length],
+                                  category,
+                                  ageGroup: themeController.selectedAgeGroup,
+                                ),
                               );
                             }, childCount: filteredCategories.length),
                           ),

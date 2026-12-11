@@ -64,8 +64,12 @@ class CategoryService {
     }
     final before = isNew ? null : (await ref.doc(item.id).get()).data();
     if (image != null) {
-      // SVGs keep a .svg name: the app picks its SVG renderer from the URL.
-      final name = isSvgFile(image) ? '$imageName.svg' : imageName;
+      // A new name for every upload, so a changed picture always has a new
+      // URL: the app caches pictures on disk by URL. SVGs keep a .svg name:
+      // the app picks its SVG renderer from the URL.
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      final base = '${imageName}_$stamp';
+      final name = isSvgFile(image) ? '$base.svg' : base;
       item.imageUrl = await StorageService.upload(image, '${item.id}/$name');
     }
     item.updatedAt = DateTime.now();
