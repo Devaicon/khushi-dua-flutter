@@ -1,6 +1,10 @@
 class DuaModel {
   String id = '';
   String arabic = '';
+
+  /// The meaning in today's Arabic: the translation shown to readers whose
+  /// app language is Arabic. [arabic] is the original dua text itself.
+  String modernArabic = '';
   String bengali = '';
   String transliteration = '';
   String english = '';
@@ -77,6 +81,7 @@ class DuaModel {
     required this.grownUpsAudio,
     required this.littleKidsAudio,
     required this.olderKidsAudio,
+    this.modernArabic = '',
     this.englishTranslation,
     this.urduTranslation,
     this.benefits,
@@ -183,6 +188,7 @@ class DuaModel {
       createdAt:
           map["createdAt"] != null ? map["createdAt"].toDate() : DateTime.now(),
       arabic: map["arabic"] ?? '',
+      modernArabic: map["modernArabic"] ?? '',
       transliteration: map["transliteration"] ?? '',
       bengali: map["bengali"] ?? '',
       english: map["english"] ?? '',
@@ -233,7 +239,7 @@ class DuaModel {
   }
 
   List<String> get _allNames => [
-    english, urdu, arabic, hindi, bengali, french, german, gujrati,
+    english, urdu, modernArabic, hindi, bengali, french, german, gujrati,
     indonesian, japanese, malay, mandrain, marathi, portugese, punjabi,
     russian, sindhi, spanish, tamil, telgu, turkish,
   ];
@@ -241,7 +247,8 @@ class DuaModel {
   String _nameFor(String languageCode) {
     switch (languageCode) {
       case 'Arabic':
-        return arabic;
+        // The translation, not the original text, which is already shown.
+        return modernArabic;
       case 'Bengali':
         return bengali;
       case 'English':
@@ -292,6 +299,7 @@ class DuaModel {
       "id": id,
       "createdAt": createdAt,
       "arabic": arabic,
+      "modernArabic": modernArabic,
       "bengali": bengali,
       "transliteration": transliteration,
       "english": english,

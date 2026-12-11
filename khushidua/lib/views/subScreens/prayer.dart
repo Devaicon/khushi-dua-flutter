@@ -15,6 +15,7 @@ import '../../controllers/prayerSettingsController.dart';
 import '../../controllers/reminderController.dart';
 import '../../helpers/hijriDate.dart';
 import '../../helpers/nextPrayer.dart';
+import '../../helpers/tahajjud.dart';
 import '../../helpers/reminderSchedule.dart';
 import '../../models/namazModel.dart';
 import '../../widgets/salahBanner.dart';
@@ -429,6 +430,35 @@ class _PrayerScreenState extends State<PrayerScreen> {
 
       // Clear existing list before adding new times
       List<NamazModel> newNamazList = [];
+
+      // Tahajjud has no fixed time: it is the last third of the night that
+      // ends at this day's Fajr, measured from the evening before's Maghrib.
+      // It moves with the length of the night, so it is worked out each day.
+      // Listed for reference, like Sunrise: no reminder and no countdown.
+      ({DateTime start, DateTime end})? tahajjud;
+      try {
+        final eveningBefore = _timesFor(
+          DateTime(date.year, date.month, date.day - 1),
+        );
+        tahajjud = tahajjudWindow(
+          maghrib: eveningBefore.maghribStartTime,
+          fajr: prayerTimes.fajrStartTime,
+        );
+      } catch (e) {
+        debugPrint('Error calculating Tahajjud: $e');
+      }
+      if (tahajjud != null) {
+        newNamazList.add(
+          NamazModel(
+            time: DateFormat('hh:mm a').format(tahajjud.start),
+            name: "Tahajjud",
+            speakerEnabled: "off",
+            note: "Last third of the night, until @time".trParams({
+              'time': DateFormat('hh:mm a').format(tahajjud.end),
+            }),
+          ),
+        );
+      }
 
       if (prayerTimes.fajrStartTime != null) {
         newNamazList.add(
@@ -1110,7 +1140,7 @@ class _PrayerListSkeleton extends StatelessWidget {
       child: Skeleton(
         child: Column(
           children: [
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < 8; i++)
               const Padding(
                 padding: EdgeInsets.symmetric(
                   horizontal: AppSpace.lg + 2,
@@ -1200,53 +1230,69 @@ class _NamazTileState extends State<NamazTile> {
               ),
               const SizedBox(width: AppSpace.md),
               Expanded(
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Flexible(
-                      child: Text(
-                        namaz.name.tr,
-                        maxLines: 1,
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            namaz.name.tr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: isNext
+                                  ? FontWeight.bold
+                                  : FontWeight.w600,
+                              color: isNext ? rbluedark : rtext,
+                            ),
+                          ),
+                        ),
+                        if (namaz.arabicName.isNotEmpty) ...[
+                          const SizedBox(width: AppSpace.sm),
+                          Text.rich(
+                            AppFonts.quranSpan(namaz.arabicName),
+                            style: TextStyle(
+                              fontFamily: AppFonts.quran,
+                              fontFamilyFallback: AppFonts.fallback,
+                              fontSize: 15,
+                              color: AppText.onPageMuted,
+                            ),
+                          ),
+                        ],
+                        if (isNext)
+                          Container(
+                            margin: const EdgeInsets.only(left: AppSpace.sm),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: brandFill,
+                              borderRadius: AppRadius.pillAll,
+                            ),
+                            child: Text(
+                              "NEXT".tr,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (namaz.note != null)
+                      Text(
+                        namaz.note!,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: isNext
-                              ? FontWeight.bold
-                              : FontWeight.w600,
-                          color: isNext ? rbluedark : rtext,
-                        ),
-                      ),
-                    ),
-                    if (namaz.arabicName.isNotEmpty) ...[
-                      const SizedBox(width: AppSpace.sm),
-                      Text.rich(
-                        AppFonts.quranSpan(namaz.arabicName),
-                        style: TextStyle(
-                          fontFamily: AppFonts.quran,
-                          fontFamilyFallback: AppFonts.fallback,
-                          fontSize: 15,
+                          fontSize: 11.5,
                           color: AppText.onPageMuted,
-                        ),
-                      ),
-                    ],
-                    if (isNext)
-                      Container(
-                        margin: const EdgeInsets.only(left: AppSpace.sm),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: brandFill,
-                          borderRadius: AppRadius.pillAll,
-                        ),
-                        child: Text(
-                          "NEXT".tr,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
-                          ),
                         ),
                       ),
                   ],
@@ -1283,7 +1329,8 @@ class _NamazTileState extends State<NamazTile> {
   /// Salah Reminders screen, the one place those settings live, so a tap here
   /// opens it rather than silently cycling through modes.
   Widget _buildVolumeAction() {
-    // Sunrise and Sunset are listed for reference but carry no reminder.
+    // Tahajjud, Sunrise and Sunset are listed for reference but carry no
+    // reminder.
     if (!kSchedulablePrayers.contains(widget._namazModel.name)) {
       return const SizedBox(width: 32);
     }
@@ -1328,6 +1375,8 @@ class _NamazTileState extends State<NamazTile> {
 
   IconData _getPrayerIcon(String name) {
     switch (name.toLowerCase()) {
+      case 'tahajjud':
+        return Icons.bedtime_rounded;
       case 'fajr':
         return Icons.wb_twilight_rounded;
       case 'sunrise':

@@ -26,7 +26,7 @@ abstract final class AppFonts {
   /// The family for content in the Firestore language [field] ('arabic',
   /// 'urdu', ...), or null for the default font.
   static String? forField(String field) => switch (field) {
-    'arabic' => arabic,
+    'arabic' || 'modernArabic' => arabic,
     'urdu' => urdu,
     _ => null,
   };

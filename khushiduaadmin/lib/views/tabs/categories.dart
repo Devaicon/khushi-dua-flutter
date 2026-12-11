@@ -12,6 +12,7 @@ import '../../widgets/adminSearchField.dart';
 import '../../widgets/customSnackbar.dart';
 import '../../widgets/reorderList.dart';
 import '../../widgets/ui.dart';
+import '../category/bulkIconsDialog.dart';
 import '../category/categoryPage.dart';
 import '../category/itemEditor.dart';
 import '../../constants/fonts.dart';
@@ -54,6 +55,16 @@ class _CategoriesTabState extends State<CategoriesTab> {
                   '${c.allSubCategories.length} sections. Drag to change the '
                   'order on the app\'s home screen.',
               actions: [
+                AdminButton.secondary(
+                  label: 'Icons',
+                  icon: Icons.photo_library_outlined,
+                  tooltip: 'Download or upload every category and section '
+                      'icon at once',
+                  onPressed: () => showDialog(
+                    context: context,
+                    builder: (_) => const BulkIconsDialog(),
+                  ),
+                ),
                 AdminButton(
                   label: 'New category',
                   icon: Icons.add_rounded,

@@ -27,6 +27,24 @@ Future<void> downloadUrl(
   _saveBlob(blob, nameFor(blob.type));
 }
 
+/// Saves [bytes] as a file of type [mimeType] through the browser's normal
+/// download flow.
+void downloadBytes(String filename, Uint8List bytes, String mimeType) {
+  _saveBlob(html.Blob([bytes], mimeType), filename);
+}
+
+/// Fetches the file at [url]. Throws when the fetch fails, e.g. if the
+/// bucket's CORS policy does not allow this origin.
+Future<({Uint8List bytes, String contentType})> fetchBytes(String url) async {
+  final request =
+      await html.HttpRequest.request(url, responseType: 'arraybuffer');
+  final buffer = request.response as ByteBuffer;
+  return (
+    bytes: buffer.asUint8List(),
+    contentType: request.getResponseHeader('content-type') ?? '',
+  );
+}
+
 void _saveBlob(html.Blob blob, String filename) {
   final url = html.Url.createObjectUrlFromBlob(blob);
   final anchor = html.AnchorElement(href: url)

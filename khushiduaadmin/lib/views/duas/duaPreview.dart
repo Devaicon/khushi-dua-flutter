@@ -44,7 +44,7 @@ class _DuaPreviewState extends State<DuaPreview> {
     final translation = dua.text(_language).trim().isNotEmpty
         ? dua.text(_language)
         : dua.english;
-    final rtl = kContentLanguages
+    final rtl = kTranslationLanguages
         .firstWhere((l) => l.field == _language)
         .rtl;
     final hidden = !dua.isEnabled || !dua.shownTo(_group);

@@ -5,6 +5,10 @@ import 'modelValues.dart';
 class DuaModel {
   String id = '';
   String arabic = '';
+
+  /// The meaning in today's Arabic, shown as the translation to readers
+  /// whose app language is Arabic (see `kModernArabic`).
+  String modernArabic = '';
   String bengali = '';
   String transliteration = '';
   String english = '';
@@ -86,6 +90,7 @@ class DuaModel {
       required this.olderKidsAudio,
       this.englishTranslation,
       this.urduTranslation,
+      this.modernArabic = '',
       this.benefits,
       Map<String, String>? benefitsTranslations,
       this.description})
@@ -99,6 +104,7 @@ class DuaModel {
       id: readString(map["id"]),
       createdAt: readDate(map["createdAt"]),
       arabic: readString(map["arabic"]),
+      modernArabic: readString(map["modernArabic"]),
       transliteration: readString(map["transliteration"]),
       bengali: readString(map["bengali"]),
       english: readString(map["english"]),
@@ -147,6 +153,7 @@ class DuaModel {
       "id": id,
       "createdAt": createdAt,
       "arabic": arabic,
+      "modernArabic": modernArabic,
       "bengali": bengali,
       "transliteration": transliteration,
       "english": english,
@@ -273,6 +280,8 @@ class DuaModel {
     switch (field) {
       case 'arabic':
         arabic = value;
+      case 'modernArabic':
+        modernArabic = value;
       case 'transliteration':
         transliteration = value;
       case 'english':

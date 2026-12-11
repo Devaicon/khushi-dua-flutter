@@ -42,10 +42,18 @@ const List<ContentLanguage> kContentLanguages = [
   ContentLanguage('turkish', 'Turkish'),
 ];
 
-/// Every language but Arabic, which for a dua is the text itself rather
-/// than a translation of it.
-List<ContentLanguage> get kTranslationLanguages =>
-    kContentLanguages.where((l) => l.field != 'arabic').toList();
+/// A dua's meaning in today's Arabic, for readers whose app language is
+/// Arabic. Not to be confused with `arabic`, which for a dua is the original
+/// text being translated.
+const ContentLanguage kModernArabic =
+    ContentLanguage('modernArabic', 'Arabic (modern)', rtl: true);
+
+/// The languages a dua is translated into: every language, with Arabic
+/// standing for [kModernArabic] rather than the dua's own text.
+List<ContentLanguage> get kTranslationLanguages => [
+      for (final l in kContentLanguages)
+        l.field == 'arabic' ? kModernArabic : l,
+    ];
 
 /// The languages "Benefits & Virtues" can be written in: all 21, Arabic
 /// included. (Unlike a translation, a benefit is prose about the dua, so an

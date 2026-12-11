@@ -5,6 +5,7 @@ void main() {
   group('arabicPrayerName', () {
     test('covers every row the prayer screen builds', () {
       const rowsBuiltByPrayerScreen = [
+        "Tahajjud",
         "Fajr",
         "Sunrise",
         "Dhuhr",
@@ -57,7 +58,7 @@ void main() {
     });
 
     test('returns empty for an unknown name rather than throwing', () {
-      expect(arabicPrayerName("Tahajjud"), isEmpty);
+      expect(arabicPrayerName("Ishraq"), isEmpty);
     });
   });
 }

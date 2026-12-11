@@ -136,6 +136,8 @@ final Map<CsvDataset, CsvSchema> kCsvSchemas = {
     fileStem: 'duas',
     columns: [
       ..._languageColumns,
+      const CsvColumn('modernArabic',
+          aliases: ['Arabic (modern)'], isLanguage: true),
       const CsvColumn('transliteration'),
       const CsvColumn('description'),
       const CsvColumn('benefits', aliases: ['benefits.english']),

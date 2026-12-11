@@ -62,7 +62,7 @@ class _DuaEditorState extends State<DuaEditor> {
       final duas = Get.find<DuaController>().allDuas;
       _draft.order = duas.isEmpty ? 0 : duas.last.order + 1;
     }
-    for (final l in kContentLanguages) {
+    for (final l in [...kContentLanguages, kModernArabic]) {
       _text[l.field] = TextEditingController(text: _draft.text(l.field));
     }
     _text['transliteration'] =
