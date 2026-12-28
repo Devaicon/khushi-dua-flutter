@@ -4,6 +4,7 @@ import 'package:prayers_times/prayers_times.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/hijriDate.dart';
+import 'appearanceController.dart';
 import '../helpers/prayerMethods.dart';
 
 /// How prayer times are calculated: the calculation method and the juristic
@@ -177,6 +178,10 @@ class PrayerSettingsController extends GetxController {
     update();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kHijriOffset, value);
+    // A day either way can start or end Ramadan or Eid, and their themes.
+    if (Get.isRegistered<AppearanceController>()) {
+      await Get.find<AppearanceController>().refreshSeason();
+    }
   }
 
   /// Records the ISO country code of the reader's location.

@@ -40,7 +40,12 @@ abstract final class SettingsBackup {
     UserController.kListenedKey,
     // Look and language.
     UserController.kLanguageKey,
+    // The colour theme. 'appearance' is the light/dark setting it replaced,
+    // still read from older files.
     'appearance',
+    'theme',
+    'highContrast',
+    'festiveThemes',
     'selectedAgeGroup',
     'arabicScript',
     // Prayer times.

@@ -108,8 +108,9 @@ class _SalahReminderSettingsState extends State<SalahReminderSettings> {
             "Salah Reminders".tr,
             style: TextStyle(
               color: rbluedark,
+              fontFamily: AppFonts.display,
               fontSize: 20,
-              fontWeight: FontWeight.bold,
+              fontWeight: AppType.displayWeight,
             ),
           ),
           centerTitle: true,

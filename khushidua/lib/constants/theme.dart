@@ -26,13 +26,14 @@ abstract final class AppSpace {
   static const double xxl = 30;
 }
 
-/// Corner radii, Noor's rounded set (its pink and blue skins). [sm] for
-/// tiles and controls inside a card, [card] for cards and groups, [lg] for
-/// hero blocks, [sheet] for bottom sheets.
+/// Corner radii, as Noor's skins set them. [sm] for tiles and controls
+/// inside a card, [card] for cards and groups, [lg] for hero blocks,
+/// [sheet] for bottom sheets. The rounded skins (Ocean Blue, Rose Garden)
+/// soften [card] and [lg].
 abstract final class AppRadius {
   static const double sm = 10;
-  static const double card = 22;
-  static const double lg = 26;
+  static double get card => AppPalette.rounded ? 22 : 14;
+  static double get lg => AppPalette.rounded ? 26 : 18;
   static const double sheet = 26;
   static const double pill = 999;
 
@@ -74,8 +75,9 @@ abstract final class AppElevation {
   /// For surfaces that float over content (the navbar), cast upwards.
   static List<BoxShadow> get raised => [
     BoxShadow(
-      color: const Color(0xff14140A)
-          .withValues(alpha: AppPalette.isDark ? 0.4 : 0.12),
+      color: const Color(
+        0xff14140A,
+      ).withValues(alpha: AppPalette.isDark ? 0.4 : 0.12),
       blurRadius: 24,
       offset: const Offset(0, -4),
     ),
@@ -95,7 +97,7 @@ abstract final class AppMotion {
 /// Text colours.
 abstract final class AppText {
   /// On a brand-filled card ([cardDecoration]).
-  static const Color onSurface = AppColors.onPrimary;
+  static const Color onSurface = Colors.white;
   static Color get onSurfaceMuted => Colors.white.withValues(alpha: 0.78);
 
   /// On the hero block ([heroDecoration]).
@@ -167,14 +169,16 @@ extension ColorShade on Color {
   /// lowered only as far as it takes white text to reach
   /// [kMinWhiteTextContrast], so hue and saturation are kept and colours
   /// that already pass are left alone.
-  Color get seedForWhiteText {
-    if (contrastWithWhite >= kMinWhiteTextContrast) return this;
+  Color get seedForWhiteText => darkenedForWhite(kMinWhiteTextContrast);
+
+  /// This colour, darkened only as far as white text on it reaches [ratio].
+  Color darkenedForWhite(double ratio) {
+    if (contrastWithWhite >= ratio) return this;
     final hsl = HSLColor.fromColor(this);
     double lo = 0, hi = hsl.lightness;
     for (var i = 0; i < 16; i++) {
       final mid = (lo + hi) / 2;
-      if (hsl.withLightness(mid).toColor().contrastWithWhite >=
-          kMinWhiteTextContrast) {
+      if (hsl.withLightness(mid).toColor().contrastWithWhite >= ratio) {
         lo = mid;
       } else {
         hi = mid;
@@ -190,6 +194,9 @@ extension ColorShade on Color {
 /// The least contrast white text may have on a coloured card or tile: the
 /// WCAG level for bold and large text, which tile and card labels are.
 const double kMinWhiteTextContrast = 3.0;
+
+/// White body text on a fill: WCAG AA for normal text.
+const double kBodyWhiteTextContrast = 4.5;
 
 /// Flat fills. Noor draws flat surfaces with one hero block per screen and
 /// no gradient cards, so neither does this app any more.
@@ -283,7 +290,7 @@ ThemeData buildAppTheme() {
   final scheme = ColorScheme(
     brightness: dark ? Brightness.dark : Brightness.light,
     primary: AppColors.primaryInk,
-    onPrimary: dark ? AppColors.bg : AppColors.onPrimary,
+    onPrimary: dark ? AppColors.bg : Colors.white,
     primaryContainer: AppColors.primarySoft,
     onPrimaryContainer: AppColors.primaryInk,
     secondary: AppColors.accent,
@@ -310,7 +317,7 @@ ThemeData buildAppTheme() {
     scrim: AppColors.scrim,
     inverseSurface: AppColors.ink,
     onInverseSurface: AppColors.bg,
-    inversePrimary: dark ? kBrandInk : kBrandInkDark,
+    inversePrimary: AppColors.primary,
   );
 
   final theme = ThemeData(
@@ -332,7 +339,7 @@ ThemeData buildAppTheme() {
       centerTitle: true,
       iconTheme: IconThemeData(color: rbluedark),
       titleTextStyle: TextStyle(
-        fontFamily: font,
+        fontFamily: AppFonts.display ?? font,
         fontFamilyFallback: AppFonts.fallback,
         color: rbluedark,
         fontSize: AppType.h2,
@@ -343,7 +350,7 @@ ThemeData buildAppTheme() {
       backgroundColor: AppSurface.card,
       surfaceTintColor: Colors.transparent,
       titleTextStyle: TextStyle(
-        fontFamily: font,
+        fontFamily: AppFonts.display ?? font,
         fontFamilyFallback: AppFonts.fallback,
         color: rbluedark,
         fontSize: AppType.h2,
@@ -377,7 +384,7 @@ ThemeData buildAppTheme() {
       thumbColor: const WidgetStatePropertyAll(Colors.white),
       trackColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected)
-            ? kBrand
+            ? brandFill
             : (dark
                   ? const Color(0xFF3A3F57)
                   : AppColors.ink3.withValues(alpha: 0.45)),
@@ -393,7 +400,7 @@ ThemeData buildAppTheme() {
     ),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? kBrand : null,
+        (s) => s.contains(WidgetState.selected) ? brandFill : null,
       ),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: rbluedark),
@@ -440,7 +447,7 @@ ThemeData buildAppTheme() {
   final textTheme = AppType.apply(theme.textTheme, ink: rtext);
   final primaryTextTheme = AppType.apply(
     theme.primaryTextTheme,
-    ink: AppColors.onPrimary,
+    ink: Colors.white,
   );
   if (font == null) {
     return theme.copyWith(
@@ -470,19 +477,28 @@ abstract final class AppType {
   static const double label = 12.3;
   static const double eyebrow = 11.1;
 
-  static const FontWeight displayWeight = FontWeight.w800;
+  /// Nunito 800 on the rounded skins, EB Garamond 500 on the others.
+  static FontWeight get displayWeight =>
+      AppPalette.rounded ? FontWeight.w800 : FontWeight.w500;
 
   static TextTheme apply(TextTheme base, {required Color ink}) {
     TextStyle? s(TextStyle? t, double size, FontWeight weight) =>
         t?.copyWith(fontSize: size, fontWeight: weight, color: ink);
+    // Headings in the display face (EB Garamond on the classic skins).
+    TextStyle? d(TextStyle? t, double size) => t?.copyWith(
+      fontSize: size,
+      fontWeight: displayWeight,
+      color: ink,
+      fontFamily: AppFonts.display ?? t.fontFamily,
+    );
     return base.copyWith(
-      displayLarge: s(base.displayLarge, hero, displayWeight),
-      displayMedium: s(base.displayMedium, display, displayWeight),
-      displaySmall: s(base.displaySmall, h1, displayWeight),
-      headlineLarge: s(base.headlineLarge, h1, displayWeight),
-      headlineMedium: s(base.headlineMedium, title, displayWeight),
-      headlineSmall: s(base.headlineSmall, h2, displayWeight),
-      titleLarge: s(base.titleLarge, h2, displayWeight),
+      displayLarge: d(base.displayLarge, hero),
+      displayMedium: d(base.displayMedium, display),
+      displaySmall: d(base.displaySmall, h1),
+      headlineLarge: d(base.headlineLarge, h1),
+      headlineMedium: d(base.headlineMedium, title),
+      headlineSmall: d(base.headlineSmall, h2),
+      titleLarge: d(base.titleLarge, h2),
       titleMedium: s(base.titleMedium, heading, FontWeight.w700),
       titleSmall: s(base.titleSmall, body, FontWeight.w700),
       bodyLarge: s(base.bodyLarge, body, FontWeight.w400),

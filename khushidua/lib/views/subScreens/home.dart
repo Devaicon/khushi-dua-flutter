@@ -104,7 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 child: CategoryTile(
                                   // The colour the category screen is tinted
                                   // with, matching the tile's fill.
-                                  index.isEven ? kBrand : AppColors.accent,
+                                  index.isEven ? brandFill : AppColors.accent.seedForWhiteText,
                                   category,
                                   ageGroup: themeController.selectedAgeGroup,
                                   index: index,
@@ -206,7 +206,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return GetBuilder<ReminderController>(
       builder: (reminder) {
         final isOn = reminder.azkarEnabled;
-        final accent = isOn ? kBrand : const Color(0xFF9AA0B4);
+        final accent = isOn ? brandFill : const Color(0xFF9AA0B4);
 
         return InkWell(
           onTap: () => Get.to(
@@ -318,7 +318,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // Noor's segmented look: the chosen tab filled with the brand blue,
         // the others plain.
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppFill.neutral,
+          color: isSelected ? brandFill : AppFill.neutral,
           borderRadius: AppRadius.pillAll,
           boxShadow: isSelected ? null : AppElevation.card,
         ),
@@ -362,7 +362,7 @@ class _CategoryGridSkeleton extends StatelessWidget {
         gridDelegate: _gridDelegate,
         itemCount: 9,
         itemBuilder: (context, index) =>
-            const SkeletonBox(radius: AppRadius.card),
+            SkeletonBox(radius: AppRadius.card),
       ),
     );
   }

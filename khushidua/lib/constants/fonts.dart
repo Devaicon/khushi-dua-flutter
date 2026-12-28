@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'colors.dart';
+
 /// Fonts for Arabic-script text. The families are declared in pubspec.yaml.
 ///
 /// All Arabic text uses Noor-e-Huda ([arabic]) and all Urdu text uses
@@ -14,11 +16,23 @@ abstract final class AppFonts {
   static const String arabic = 'arabic';
   static const String urdu = 'urdu';
 
-  /// Nunito, the interface font for languages in Latin or Cyrillic script,
-  /// as in the Noor Jumuah app's Ocean Blue skin. Chinese and Japanese use
-  /// it too, for their Latin letters and digits; their own characters come
+  /// The interface fonts of Noor's skins, for languages in Latin or
+  /// Cyrillic script: Nunito on the rounded skins, Hanken Grotesk on the
+  /// others, which head with EB Garamond. Chinese and Japanese use them
+  /// too, for their Latin letters and digits; their own characters come
   /// from the system font, as in Noor.
-  static const String ui = 'ui';
+  static const String nunito = 'nunito';
+  static const String hanken = 'hanken';
+  static const String garamond = 'garamond';
+
+  /// The interface font for the skin on screen.
+  static String get ui => AppPalette.rounded ? nunito : hanken;
+
+  /// The heading face for the app's language and skin, or null where
+  /// headings use the interface font (rounded skins, and languages with a
+  /// font of their own).
+  static String? get display =>
+      current == hanken ? garamond : null;
 
   /// Languages whose script Nunito lacks. They keep the system font, which
   /// draws Latin and their own script in one matching face.

@@ -713,8 +713,9 @@ class _PrayerScreenState extends State<PrayerScreen> {
                 "Prayer Times".tr,
                 style: TextStyle(
                   color: rtext,
+                  fontFamily: AppFonts.display,
                   fontSize: 22,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: AppType.displayWeight,
                 ),
               ),
               const SizedBox(height: 2),
@@ -1003,6 +1004,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppText.onHero,
+                    fontFamily: AppFonts.display,
                     fontSize: AppType.h1,
                     fontWeight: AppType.displayWeight,
                   ),
@@ -1027,6 +1029,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
             formatDuration(_timeToNextPrayer),
             style: TextStyle(
               color: AppText.onHero,
+              fontFamily: AppFonts.display,
               fontSize: AppType.hero,
               fontWeight: AppType.displayWeight,
               letterSpacing: 0.5,
@@ -1059,7 +1062,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     sunset: sunset,
                     ink: AppText.onHero,
                     mutedInk: AppText.onHeroMuted,
-                    sun: AppColors.accent,
+                    sun: AppColors.sun,
                   ),
                 );
               }
@@ -1069,7 +1072,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   value: _prayerProgress,
                   minHeight: 4,
                   backgroundColor: AppText.onHero.withValues(alpha: 0.12),
-                  valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+                  valueColor: AlwaysStoppedAnimation(AppColors.sun),
                 ),
               );
             },

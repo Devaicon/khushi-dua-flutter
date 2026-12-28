@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../constants/colors.dart';
+import '../../constants/fonts.dart';
 import '../../constants/theme.dart';
 import '../../controllers/reminderController.dart';
 import '../../widgets/customSnackbar.dart';
@@ -45,8 +46,9 @@ class AzkarReminderSettings extends StatelessWidget {
             "Azkar Reminders".tr,
             style: TextStyle(
               color: rbluedark,
+              fontFamily: AppFonts.display,
               fontSize: 20,
-              fontWeight: FontWeight.bold,
+              fontWeight: AppType.displayWeight,
             ),
           ),
           centerTitle: true,

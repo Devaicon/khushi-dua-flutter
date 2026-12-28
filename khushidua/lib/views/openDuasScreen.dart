@@ -36,17 +36,17 @@ import '../constants/fonts.dart';
 String duaCountLabel(int count) =>
     count == 1 ? "1 dua".tr : "@count duas".trParams({'count': '$count'});
 
-/// The recording dialog's purple, as text and icons: deep on the light theme,
-/// lightened on the dark one where the deep shade would disappear.
-Color get _recordInk =>
-    AppPalette.isDark ? kBrandInkDark : kBrandInk;
+/// The recording dialog's brand colour, as text and icons.
+Color get _recordInk => AppColors.primaryInk;
 
 class OpenDuasScreen extends StatefulWidget {
   final SubCategoryModel _subCategoryModel;
 
   /// The category's colour, carried through so the section reads as part of
-  /// the category it was opened from.
-  final Color color;
+  /// the category it was opened from. The theme's brand colour if none is
+  /// given.
+  Color get color => _color ?? kBrand;
+  final Color? _color;
 
   /// Opens scrolled to this dua (its number in the section, from 1), as
   /// when a search for "morning 3" is tapped.
@@ -55,9 +55,9 @@ class OpenDuasScreen extends StatefulWidget {
   const OpenDuasScreen(
     this._subCategoryModel, {
     super.key,
-    this.color = kBrand,
+    Color? color,
     this.scrollToNumber,
-  });
+  }) : _color = color;
 
   @override
   State<OpenDuasScreen> createState() => _OpenDuasScreenState();
@@ -1194,7 +1194,7 @@ class _DuaTileState extends State<DuaTile> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: dialogIsRecording
                         ? Colors.red
-                        : kBrandInk,
+                        : brandFill,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 12,
@@ -1512,16 +1512,13 @@ class _DuaTileState extends State<DuaTile> {
                             gradient: LinearGradient(
                               colors: _isSharing
                                   ? [AppColors.ink3, AppColors.ink3.withValues(alpha: 0.6)]
-                                  : [
-                                      kBrand,
-                                      kBrandInk,
-                                    ],
+                                  : [brandFill, brandFill],
                             ),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               if (!_isSharing)
                                 BoxShadow(
-                                  color: kBrandInk.withOpacity(0.3),
+                                  color: brandFill.withValues(alpha: 0.3),
                                   blurRadius: 12,
                                   offset: const Offset(0, 6),
                                 ),
@@ -1650,8 +1647,8 @@ class _DuaTileState extends State<DuaTile> {
         children: [
           Container(
             padding: const EdgeInsets.all(6),
-            decoration: const BoxDecoration(
-              color: kBrandInk,
+            decoration: BoxDecoration(
+              color: brandFill,
               shape: BoxShape.circle,
             ),
             child: Text(

@@ -338,7 +338,7 @@ class _StyleOption extends StatelessWidget {
                 vertical: AppSpace.sm,
               ),
               alignment: Alignment.center,
-              decoration: cardDecoration(kBrand, radius: AppRadius.sm),
+              decoration: cardDecoration(brandFill, radius: AppRadius.sm),
               child: style == 'sun'
                   ? SunPathView(
                       now: DateTime(2000, 1, 1, 10, 30),

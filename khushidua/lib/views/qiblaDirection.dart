@@ -576,8 +576,9 @@ class _CompassScreenState extends State<CompassScreen>
                 "Qibla Direction".tr,
                 style: TextStyle(
                   color: rtext,
+                  fontFamily: AppFonts.display,
                   fontSize: 22,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: AppType.displayWeight,
                 ),
               ),
               const SizedBox(height: 2),
@@ -1253,9 +1254,10 @@ class _CompassScreenState extends State<CompassScreen>
           const SizedBox(width: AppSpace.sm),
           Text(
             "Facing the Qibla".tr,
-            style: const TextStyle(
+            style: TextStyle(
+              fontFamily: AppFonts.display,
               fontSize: 22,
-              fontWeight: FontWeight.bold,
+              fontWeight: AppType.displayWeight,
               color: _kGoldInk,
             ),
           ),
@@ -1278,8 +1280,9 @@ class _CompassScreenState extends State<CompassScreen>
                 ? "Turn right @degrees°".trParams({'degrees': degrees})
                 : "Turn left @degrees°".trParams({'degrees': degrees}),
             style: TextStyle(
+              fontFamily: AppFonts.display,
               fontSize: 22,
-              fontWeight: FontWeight.bold,
+              fontWeight: AppType.displayWeight,
               color: rbluedark,
               fontFeatures: [FontFeature.tabularFigures()],
             ),

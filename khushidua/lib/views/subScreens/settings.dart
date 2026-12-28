@@ -331,15 +331,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 userController.selectedLanguage,
                               ),
                             ),
+                            // Noor's Look settings: a theme, then High
+                            // contrast and the festive looks.
                             _SettingsRow(
-                              icon: Icons.dark_mode_rounded,
-                              title: "Appearance".tr,
-                              subtitle: "Light, dark or match your phone".tr,
+                              icon: Icons.palette_rounded,
+                              title: "Colour theme".tr,
+                              subtitle: "Colours and fonts of the app".tr,
                               trailing: GetBuilder<AppearanceController>(
                                 builder: (appearance) => _buildChoiceDropdown(
-                                  options: AppearanceController.modes,
-                                  value: appearance.mode,
-                                  onChanged: appearance.setMode,
+                                  options: AppPalette.pickable,
+                                  value: appearance.theme,
+                                  // High contrast stands in for any theme.
+                                  onChanged: appearance.highContrast
+                                      ? null
+                                      : appearance.setTheme,
+                                ),
+                              ),
+                            ),
+                            _SettingsRow(
+                              icon: Icons.contrast_rounded,
+                              title: "High contrast".tr,
+                              subtitle:
+                                  "Black text on white with the strongest colours."
+                                      .tr,
+                              trailing: GetBuilder<AppearanceController>(
+                                builder: (appearance) => Switch(
+                                  value: appearance.highContrast,
+                                  onChanged: appearance.setHighContrast,
+                                ),
+                              ),
+                            ),
+                            _SettingsRow(
+                              icon: Icons.celebration_rounded,
+                              title: "Festive themes".tr,
+                              subtitle:
+                                  "Ramadan colours in Ramadan and a festive look on Eid"
+                                      .tr,
+                              trailing: GetBuilder<AppearanceController>(
+                                builder: (appearance) => Switch(
+                                  value: appearance.festive,
+                                  onChanged: appearance.setFestive,
                                 ),
                               ),
                             ),
@@ -544,11 +575,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   /// A short list of options (stored value → label), in the language
-  /// picker's style: appearance, Arabic font.
+  /// picker's style: colour theme, Arabic font. A null [onChanged] shows
+  /// it disabled.
   Widget _buildChoiceDropdown({
     required Map<String, String> options,
     required String value,
-    required void Function(String) onChanged,
+    required void Function(String)? onChanged,
   }) {
     return DropdownButtonHideUnderline(
       child: DropdownButton<String>(
@@ -597,9 +629,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
         ],
-        onChanged: (selected) {
-          if (selected != null && selected != value) onChanged(selected);
-        },
+        onChanged: onChanged == null
+            ? null
+            : (selected) {
+                if (selected != null && selected != value) onChanged(selected);
+              },
       ),
     );
   }
@@ -621,7 +655,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           borderRadius: BorderRadius.circular(28),
           child: Ink(
             padding: const EdgeInsets.all(AppSpace.xl),
-            decoration: cardDecoration(kBrand, radius: 28),
+            decoration: cardDecoration(brandFill, radius: 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -661,10 +695,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 : "Add your name".tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppText.onSurface,
+                              fontFamily: AppFonts.display,
                               fontSize: 22,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: AppType.displayWeight,
                             ),
                           ),
                           const SizedBox(height: 2),

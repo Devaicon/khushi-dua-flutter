@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:khushidua/controllers/categoryController.dart';
 import '../../constants/colors.dart';
+import '../../constants/fonts.dart';
 import '../../constants/theme.dart';
 
 import '../../animations/fadeInAnimationBTT.dart';
@@ -129,8 +130,9 @@ class _SearchScreenState extends State<SearchScreen> {
                     "Explore Duas".tr,
                     style: TextStyle(
                       color: rtext,
+                      fontFamily: AppFonts.display,
                       fontSize: 22,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: AppType.displayWeight,
                     ),
                   ),
                 ),
@@ -484,10 +486,11 @@ class _SearchScreenState extends State<SearchScreen> {
                           )
                         : Text(
                             '$number',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
+                              fontFamily: AppFonts.display,
                               fontSize: 20,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: AppType.displayWeight,
                             ),
                           ),
                   ),

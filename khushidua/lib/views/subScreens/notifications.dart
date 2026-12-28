@@ -148,8 +148,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
             "All caught up!".tr,
             style: TextStyle(
               color: rbluedark,
+              fontFamily: AppFonts.display,
               fontSize: 20,
-              fontWeight: FontWeight.bold,
+              fontWeight: AppType.displayWeight,
             ),
           ),
           const SizedBox(height: 10),
