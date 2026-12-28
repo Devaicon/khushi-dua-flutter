@@ -5,6 +5,7 @@ import '../../constants/colors.dart';
 import '../../constants/theme.dart';
 import '../../controllers/prayerSettingsController.dart';
 import '../../helpers/hijriDate.dart';
+import '../../helpers/prayerMethods.dart';
 import '../../widgets/sunPathView.dart';
 import '../../constants/fonts.dart';
 
@@ -28,10 +29,32 @@ class PrayerTimeSettings extends StatelessWidget {
                 icon: Icons.calculate_rounded,
                 title: "Calculation Method".tr,
                 subtitle: "The authority whose angles set Fajr and Isha".tr,
-                child: _Dropdown(
-                  selected: settings.method,
-                  options: PrayerSettingsController.methods,
-                  onChanged: settings.setMethod,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _Dropdown(
+                      selected: settings.method,
+                      options: PrayerSettingsController.methods,
+                      onChanged: settings.setMethod,
+                    ),
+                    // Auto alone does not say which method the times use.
+                    if (settings.method == kAutoMethod) ...[
+                      const SizedBox(height: AppSpace.md),
+                      Text(
+                        "Auto uses the usual method where you are: @method"
+                            .trParams({
+                              'method': PrayerSettingsController
+                                  .methods[settings.autoMethod]!
+                                  .tr,
+                            }),
+                        style: TextStyle(
+                          color: AppText.onPageMuted,
+                          fontSize: 12,
+                          height: AppFonts.height(1.4),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpace.lg),

@@ -39,8 +39,10 @@ class _PrayerScreenState extends State<PrayerScreen> {
 
   Coordinates coordinates = Coordinates(21.1959, 72.7933);
 
-  PrayerCalculationParameters get params =>
-      Get.find<PrayerSettingsController>().parameters;
+  /// Auto's method depends on where the reader is, so the parameters are
+  /// worked out for the place the times are for.
+  PrayerCalculationParameters get params => Get.find<PrayerSettingsController>()
+      .parametersAt(_coordinates.latitude, _coordinates.longitude);
   Position? currentPosition;
 
   bool locationAllowed = false;
@@ -188,12 +190,11 @@ class _PrayerScreenState extends State<PrayerScreen> {
       ? Coordinates(currentPosition!.latitude, currentPosition!.longitude)
       : coordinates;
 
-  PrayerTimes _timesFor(DateTime date) => PrayerTimes(
-    coordinates: _coordinates,
-    calculationParameters: params,
-    precision: true,
-    locationName: timezoneName.isNotEmpty ? timezoneName : 'Asia/Karachi',
-    dateTime: date,
+  PrayerTimes _timesFor(DateTime date) => PrayerSettingsController.timesOn(
+    date,
+    at: _coordinates,
+    parameters: params,
+    timezone: timezoneName.isNotEmpty ? timezoneName : 'Asia/Karachi',
   );
 
   /// Recomputes today and tomorrow, and re-arms the Salah reminders from
@@ -403,26 +404,31 @@ class _PrayerScreenState extends State<PrayerScreen> {
 
     try {
       final coords = _coordinates;
+      // Lets the settings screen and the method line below the times name
+      // the method Auto picks here.
+      Get.find<PrayerSettingsController>().setLocation(
+        coords.latitude,
+        coords.longitude,
+      );
 
       // Create a new PrayerTimes instance for the specific date
       // Note: Some versions may not support dateTime parameter, so we'll try both approaches
       PrayerTimes prayerTimes;
       try {
-        prayerTimes = PrayerTimes(
-          coordinates: coords,
-          calculationParameters: params,
-          precision: true,
-          locationName: timezoneName.isNotEmpty ? timezoneName : 'Asia/Karachi',
-          dateTime: date,
+        prayerTimes = PrayerSettingsController.timesOn(
+          date,
+          at: coords,
+          parameters: params,
+          timezone: timezoneName.isNotEmpty ? timezoneName : 'Asia/Karachi',
         );
       } catch (e) {
         // If dateTime parameter doesn't work, try without it (will use current date)
         debugPrint('Trying without dateTime parameter: $e');
-        prayerTimes = PrayerTimes(
-          coordinates: coords,
-          calculationParameters: params,
-          precision: true,
-          locationName: timezoneName.isNotEmpty ? timezoneName : 'Asia/Karachi',
+        prayerTimes = PrayerSettingsController.timesOn(
+          DateTime.now(),
+          at: coords,
+          parameters: params,
+          timezone: timezoneName.isNotEmpty ? timezoneName : 'Asia/Karachi',
         );
       }
 
@@ -774,7 +780,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
             children: [
               Text(
                 '${"Calculation Method".tr}: '
-                '${PrayerSettingsController.methods[settings.method]!.tr}',
+                '${settings.effectiveMethodLabel}',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppText.onPageMuted, fontSize: 12),
               ),
