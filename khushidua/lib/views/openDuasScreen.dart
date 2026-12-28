@@ -36,17 +36,17 @@ import '../constants/fonts.dart';
 String duaCountLabel(int count) =>
     count == 1 ? "1 dua".tr : "@count duas".trParams({'count': '$count'});
 
-/// The recording dialog's purple, as text and icons: deep on the light theme,
-/// lightened on the dark one where the deep shade would disappear.
-Color get _recordInk =>
-    AppPalette.isDark ? kBrandInkDark : kBrandInk;
+/// The recording dialog's brand colour, as text and icons.
+Color get _recordInk => AppColors.primaryInk;
 
 class OpenDuasScreen extends StatefulWidget {
   final SubCategoryModel _subCategoryModel;
 
   /// The category's colour, carried through so the section reads as part of
-  /// the category it was opened from.
-  final Color color;
+  /// the category it was opened from. The theme's brand colour if none is
+  /// given.
+  Color get color => _color ?? kBrand;
+  final Color? _color;
 
   /// Opens scrolled to this dua (its number in the section, from 1), as
   /// when a search for "morning 3" is tapped.
@@ -55,9 +55,9 @@ class OpenDuasScreen extends StatefulWidget {
   const OpenDuasScreen(
     this._subCategoryModel, {
     super.key,
-    this.color = kBrand,
+    Color? color,
     this.scrollToNumber,
-  });
+  }) : _color = color;
 
   @override
   State<OpenDuasScreen> createState() => _OpenDuasScreenState();
@@ -353,7 +353,7 @@ class _ReadingOptionsSheet extends StatelessWidget {
               ),
               Row(
                 children: [
-                  const Icon(Icons.text_decrease_rounded, color: rhint),
+                  Icon(Icons.text_decrease_rounded, color: rhint),
                   Expanded(
                     child: Slider(
                       value: theme.textSize,
@@ -364,7 +364,7 @@ class _ReadingOptionsSheet extends StatelessWidget {
                       onChanged: theme.setTextSize,
                     ),
                   ),
-                  const Icon(Icons.text_increase_rounded, color: rhint),
+                  Icon(Icons.text_increase_rounded, color: rhint),
                 ],
               ),
               SwitchListTile(
@@ -981,7 +981,7 @@ class _DuaTileState extends State<DuaTile> {
                               "Recording this Arabic text:",
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey[600],
+                                color: AppColors.ink3,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -1023,7 +1023,7 @@ class _DuaTileState extends State<DuaTile> {
                             fontSize: 12,
                             color: dialogIsRecording
                                 ? Colors.red
-                                : Colors.grey[600],
+                                : AppColors.ink3,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -1089,9 +1089,9 @@ class _DuaTileState extends State<DuaTile> {
                         valueColor: AlwaysStoppedAnimation<Color>(_recordInk),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         "Processing your recitation...",
-                        style: TextStyle(fontSize: 16, color: Colors.grey),
+                        style: TextStyle(fontSize: 16, color: AppColors.ink3),
                       ),
                     ],
 
@@ -1167,9 +1167,9 @@ class _DuaTileState extends State<DuaTile> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         "Ready to record",
-                        style: TextStyle(fontSize: 16, color: Colors.grey),
+                        style: TextStyle(fontSize: 16, color: AppColors.ink3),
                       ),
                     ],
                   ],
@@ -1194,7 +1194,7 @@ class _DuaTileState extends State<DuaTile> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: dialogIsRecording
                         ? Colors.red
-                        : kBrandInk,
+                        : brandFill,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 12,
@@ -1511,17 +1511,14 @@ class _DuaTileState extends State<DuaTile> {
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: _isSharing
-                                  ? [Colors.grey, Colors.grey.shade400]
-                                  : [
-                                      kBrand,
-                                      kBrandInk,
-                                    ],
+                                  ? [AppColors.ink3, AppColors.ink3.withValues(alpha: 0.6)]
+                                  : [brandFill, brandFill],
                             ),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               if (!_isSharing)
                                 BoxShadow(
-                                  color: kBrandInk.withOpacity(0.3),
+                                  color: brandFill.withValues(alpha: 0.3),
                                   blurRadius: 12,
                                   offset: const Offset(0, 6),
                                 ),
@@ -1650,8 +1647,8 @@ class _DuaTileState extends State<DuaTile> {
         children: [
           Container(
             padding: const EdgeInsets.all(6),
-            decoration: const BoxDecoration(
-              color: kBrandInk,
+            decoration: BoxDecoration(
+              color: brandFill,
               shape: BoxShape.circle,
             ),
             child: Text(
@@ -1829,7 +1826,7 @@ class _DuaTileState extends State<DuaTile> {
             child: _ActionButton(
               icon: isPlaying ? Icons.stop_rounded : Icons.play_arrow_rounded,
               label: (isPlaying ? "Stop" : "Listen").tr,
-              color: hasAudio ? accent : Colors.grey,
+              color: hasAudio ? accent : AppColors.ink3,
               filled: true,
               onTap: hasAudio
                   ? () => Get.find<AudioController>().toggleAudio(
@@ -1858,7 +1855,7 @@ class _DuaTileState extends State<DuaTile> {
                 return _ActionButton(
                   icon: Icons.mic_none_rounded,
                   label: "Practice".tr,
-                  color: enabled ? accent : Colors.grey,
+                  color: enabled ? accent : AppColors.ink3,
                   onTap: enabled
                       ? _openRecordingDialog
                       : () => Get.snackbar(
@@ -1991,8 +1988,8 @@ class _DuaTileState extends State<DuaTile> {
     // without one it stays greyed out and inert. Missing benefits are still
     // being written, so it says "Coming soon" rather than "None", which would
     // read as the dua having no virtues.
-    final Color labelColor = hasBenefits ? rtext : Colors.grey;
-    final Color iconColor = hasBenefits ? accentColor : Colors.grey;
+    final Color labelColor = hasBenefits ? rtext : AppColors.ink3;
+    final Color iconColor = hasBenefits ? accentColor : AppColors.ink3;
 
     return Column(
       children: [
@@ -2025,13 +2022,13 @@ class _DuaTileState extends State<DuaTile> {
                     isExpanded
                         ? Icons.keyboard_arrow_up_rounded
                         : Icons.keyboard_arrow_down_rounded,
-                    color: Colors.grey,
+                    color: AppColors.ink3,
                     size: 20,
                   )
                 else
                   Text(
                     "Coming soon".tr,
-                    style: const TextStyle(color: Colors.grey, fontSize: 11),
+                    style: TextStyle(color: AppColors.ink3, fontSize: 11),
                   ),
               ],
             ),

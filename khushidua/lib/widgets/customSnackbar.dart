@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../constants/theme.dart';
+
+/// Noor's good and bad colours as fills with white text on them: the light
+/// skin's deep shades, in both themes (the dark skin's are pale, for text).
+const Color _kGood = Color(0xff1B6E45);
+const Color _kBad = Color(0xffB3261E);
+
 class CustomSnackbar {
   static void show(String title, String message, {bool isSuccess = true}) {
     final String translatedTitle = title.tr;
@@ -17,7 +24,7 @@ class CustomSnackbar {
       Get.rawSnackbar(
         title: translatedTitle,
         message: translatedMessage,
-        backgroundColor: isSuccess ? Colors.green : Colors.red,
+        backgroundColor: isSuccess ? _kGood : _kBad,
       );
       return;
     }
@@ -57,14 +64,10 @@ class CustomSnackbar {
               ),
             ],
           ),
-          backgroundColor: isSuccess
-              ? Colors.green.withOpacity(0.9)
-              : Colors.red.withOpacity(0.9),
+          backgroundColor: isSuccess ? _kGood : _kBad,
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.all(16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.smAll),
           duration: const Duration(seconds: 4),
         ),
       );
@@ -75,7 +78,7 @@ class CustomSnackbar {
         title: translatedTitle,
         message: translatedMessage,
         snackPosition: SnackPosition.TOP,
-        backgroundColor: isSuccess ? Colors.green : Colors.red,
+        backgroundColor: isSuccess ? _kGood : _kBad,
       );
     }
   }

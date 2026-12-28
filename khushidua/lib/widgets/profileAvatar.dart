@@ -51,10 +51,15 @@ class AvatarImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetBuilder<ThemeController>(
       builder: (themeController) {
-        final Color fill = switch (themeController.selectedAgeGroup) {
-          0 => rpink,
-          1 => rblue,
-          _ => rgreen,
+        // Noor's soft fills, one per age group, with their ink for the
+        // initials.
+        final (
+          Color fill,
+          Color ink,
+        ) = switch (themeController.selectedAgeGroup) {
+          0 => (AppColors.accentSoft, AppColors.accentInk),
+          1 => (AppColors.primarySoft, AppColors.primaryInk),
+          _ => (AppColors.goodSoft, AppColors.good),
         };
         final initials = _initials(name);
 
@@ -75,13 +80,13 @@ class AvatarImage extends StatelessWidget {
                   child: initials.isEmpty
                       ? Icon(
                           Icons.person_rounded,
-                          color: Colors.white,
+                          color: ink,
                           size: size * 0.55,
                         )
                       : Text(
                           initials,
                           style: TextStyle(
-                            color: Colors.white,
+                            color: ink,
                             fontSize: size * 0.4,
                             fontWeight: FontWeight.bold,
                           ),

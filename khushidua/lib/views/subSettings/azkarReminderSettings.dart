@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../constants/colors.dart';
+import '../../constants/fonts.dart';
 import '../../constants/theme.dart';
 import '../../controllers/reminderController.dart';
 import '../../widgets/customSnackbar.dart';
@@ -45,8 +46,9 @@ class AzkarReminderSettings extends StatelessWidget {
             "Azkar Reminders".tr,
             style: TextStyle(
               color: rbluedark,
+              fontFamily: AppFonts.display,
               fontSize: 20,
-              fontWeight: FontWeight.bold,
+              fontWeight: AppType.displayWeight,
             ),
           ),
           centerTitle: true,
@@ -72,7 +74,7 @@ class AzkarReminderSettings extends StatelessWidget {
                     subtitle: Text(
                       "Get reminded for morning and evening Azkar".tr,
                       style: TextStyle(
-                        color: Colors.grey.withOpacity(0.8),
+                        color: AppColors.ink3.withValues(alpha: 0.8),
                         fontSize: 12,
                       ),
                     ),
@@ -102,7 +104,7 @@ class AzkarReminderSettings extends StatelessWidget {
                           time: controller.morningTime,
                           isMorning: true,
                         ),
-                        Divider(color: Colors.grey.withOpacity(0.15)),
+                        Divider(color: AppColors.ink3.withValues(alpha: 0.15)),
                         _timeRow(
                           context,
                           controller,
@@ -178,9 +180,9 @@ class AzkarReminderSettings extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            const Icon(
+            Icon(
               Icons.arrow_forward_ios_rounded,
-              color: Colors.grey,
+              color: AppColors.ink3,
               size: 14,
             ),
           ],

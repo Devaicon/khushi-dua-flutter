@@ -108,8 +108,9 @@ class _SalahReminderSettingsState extends State<SalahReminderSettings> {
             "Salah Reminders".tr,
             style: TextStyle(
               color: rbluedark,
+              fontFamily: AppFonts.display,
               fontSize: 20,
-              fontWeight: FontWeight.bold,
+              fontWeight: AppType.displayWeight,
             ),
           ),
           centerTitle: true,
@@ -135,7 +136,7 @@ class _SalahReminderSettingsState extends State<SalahReminderSettings> {
                     subtitle: Text(
                       "Get notified at the time of each prayer".tr,
                       style: TextStyle(
-                        color: Colors.grey.withOpacity(0.8),
+                        color: AppColors.ink3.withValues(alpha: 0.8),
                         fontSize: 12,
                       ),
                     ),
@@ -268,7 +269,7 @@ class _SalahReminderSettingsState extends State<SalahReminderSettings> {
           vertical: AppSpace.sm,
         ),
         decoration: BoxDecoration(
-          color: selected ? brandFill : rbluedark.withValues(alpha: 0.06),
+          color: selected ? brandFill : AppColors.primarySoft,
           borderRadius: AppRadius.smAll,
         ),
         child: Row(

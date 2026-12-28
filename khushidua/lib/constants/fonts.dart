@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'colors.dart';
+
 /// Fonts for Arabic-script text. The families are declared in pubspec.yaml.
 ///
 /// All Arabic text uses Noor-e-Huda ([arabic]) and all Urdu text uses
@@ -13,6 +15,37 @@ import 'package:get/get.dart';
 abstract final class AppFonts {
   static const String arabic = 'arabic';
   static const String urdu = 'urdu';
+
+  /// The interface fonts of Noor's skins, for languages in Latin or
+  /// Cyrillic script: Nunito on the rounded skins, Hanken Grotesk on the
+  /// others, which head with EB Garamond. Chinese and Japanese use them
+  /// too, for their Latin letters and digits; their own characters come
+  /// from the system font, as in Noor.
+  static const String nunito = 'nunito';
+  static const String hanken = 'hanken';
+  static const String garamond = 'garamond';
+
+  /// The interface font for the skin on screen.
+  static String get ui => AppPalette.rounded ? nunito : hanken;
+
+  /// The heading face for the app's language and skin, or null where
+  /// headings use the interface font (rounded skins, and languages with a
+  /// font of their own).
+  static String? get display =>
+      current == hanken ? garamond : null;
+
+  /// Languages whose script Nunito lacks. They keep the system font, which
+  /// draws Latin and their own script in one matching face.
+  static const Set<String> _systemFontLanguages = {
+    'Bengali',
+    'Gujarati',
+    'Hindi',
+    'Marathi',
+    'Punjabi',
+    'Sindhi',
+    'Tamil',
+    'Telugu',
+  };
 
   /// Noto Naskh Arabic, for the few characters [arabic] and [urdu] lack
   /// (digits, alef wasla, tatweel in Urdu), so they never come from
@@ -148,14 +181,15 @@ abstract final class AppFonts {
   static const double arabicMinHeight = 2.0;
 
   /// The family for text in [language] (a name such as 'Urdu', as stored in
-  /// UserController.selectedLanguage), or null for the default font.
+  /// UserController.selectedLanguage), or null for the system font.
   static String? forLanguage(String? language) => switch (language) {
     'Urdu' => urdu,
     'Arabic' => arabic,
-    _ => null,
+    _ when _systemFontLanguages.contains(language) => null,
+    _ => ui,
   };
 
-  /// The family for the app's current language, or null for the default.
+  /// The family for the app's current language, or null for the system font.
   static String? get current => forLanguage(Get.locale?.languageCode);
 
   static double? minHeightOf(String? family) => switch (family) {

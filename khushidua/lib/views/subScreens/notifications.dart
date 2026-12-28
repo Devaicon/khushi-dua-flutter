@@ -49,7 +49,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             onPressed: _confirmClearAll,
             child: Text(
               "Clear All".tr,
-              style: const TextStyle(color: Colors.grey, fontSize: 13),
+              style: TextStyle(color: AppColors.ink3, fontSize: 13),
             ),
           ),
           const SizedBox(width: 10),
@@ -148,14 +148,15 @@ class _NotificationScreenState extends State<NotificationScreen> {
             "All caught up!".tr,
             style: TextStyle(
               color: rbluedark,
+              fontFamily: AppFonts.display,
               fontSize: 20,
-              fontWeight: FontWeight.bold,
+              fontWeight: AppType.displayWeight,
             ),
           ),
           const SizedBox(height: 10),
           Text(
             "You have no new notifications".tr,
-            style: TextStyle(color: Colors.grey.withOpacity(0.6), fontSize: 15),
+            style: TextStyle(color: AppColors.ink3.withValues(alpha: 0.6), fontSize: 15),
           ),
         ],
       ),
@@ -244,7 +245,7 @@ class NotificationTile extends StatelessWidget {
                                   Text(
                                     "${notificationModel.createdAt.day}/${notificationModel.createdAt.month}",
                                     style: TextStyle(
-                                      color: Colors.grey.withOpacity(0.5),
+                                      color: AppColors.ink3.withValues(alpha: 0.5),
                                       fontSize: 11,
                                     ),
                                   ),

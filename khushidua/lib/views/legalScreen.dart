@@ -286,7 +286,7 @@ class _InlineTextState extends State<_InlineText> {
             text: match.group(2),
             style: TextStyle(
               fontFamily: 'monospace',
-              backgroundColor: rbluedark.withValues(alpha: 0.06),
+              backgroundColor: AppColors.primarySoft,
             ),
           ),
         );

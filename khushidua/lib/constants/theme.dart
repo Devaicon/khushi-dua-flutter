@@ -12,85 +12,113 @@ import 'package:flutter/services.dart';
 import 'colors.dart';
 import 'fonts.dart';
 
-/// Spacing scale. Every gap, padding and margin picks one of these.
+/// Spacing scale. Every gap, padding and margin picks one of these. The
+/// Noor Jumuah app's values (src/theme/tokens.ts), which are 15/16 of the
+/// ones this app had, so each step stands where it did.
 abstract final class AppSpace {
-  static const double xs = 4;
-  static const double sm = 8;
-  static const double md = 12;
-  static const double lg = 16;
-  static const double xl = 24;
-  static const double xxl = 32;
+  /// Between a title and the line under it.
+  static const double text = 5;
+  static const double xs = 3.75;
+  static const double sm = 7.5;
+  static const double md = 11.25;
+  static const double lg = 15;
+  static const double xl = 22.5;
+  static const double xxl = 30;
 }
 
-/// Corner radii. `card` is the default for anything with a surface.
+/// Corner radii, as Noor's skins set them. [sm] for tiles and controls
+/// inside a card, [card] for cards and groups, [lg] for hero blocks,
+/// [sheet] for bottom sheets. The rounded skins (Ocean Blue, Rose Garden)
+/// soften [card] and [lg].
 abstract final class AppRadius {
-  static const double sm = 12;
-  static const double card = 20;
+  static const double sm = 10;
+  static double get card => AppPalette.rounded ? 22 : 14;
+  static double get lg => AppPalette.rounded ? 26 : 18;
+  static const double sheet = 26;
   static const double pill = 999;
 
   static BorderRadius get smAll => BorderRadius.circular(sm);
   static BorderRadius get cardAll => BorderRadius.circular(card);
+  static BorderRadius get lgAll => BorderRadius.circular(lg);
   static BorderRadius get pillAll => BorderRadius.circular(pill);
 }
 
-/// One shadow, never stacked. Depth comes from the gradient, not from layers
-/// of shadow.
+/// Noor's soft two-layer shadow: a tight contact shadow and a wide, faint
+/// one. Stronger on the dark page, where a faint shadow would not show.
 abstract final class AppElevation {
-  static List<BoxShadow> get card => [
-    BoxShadow(
-      color: Colors.black.withValues(alpha: 0.06),
-      blurRadius: 12,
-      offset: const Offset(0, 4),
-    ),
-  ];
+  static List<BoxShadow> get card => AppPalette.isDark
+      ? const [
+          BoxShadow(
+            color: Color(0x4D000000),
+            blurRadius: 2,
+            offset: Offset(0, 1),
+          ),
+          BoxShadow(
+            color: Color(0x40000000),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+        ]
+      : const [
+          BoxShadow(
+            color: Color(0x0F0A281E),
+            blurRadius: 2,
+            offset: Offset(0, 1),
+          ),
+          BoxShadow(
+            color: Color(0x0F0A281E),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+        ];
 
-  /// Slightly stronger, for surfaces that float over content (the navbar).
+  /// For surfaces that float over content (the navbar), cast upwards.
   static List<BoxShadow> get raised => [
     BoxShadow(
-      color: Colors.black.withValues(alpha: 0.08),
-      blurRadius: 16,
-      offset: const Offset(0, -2),
+      color: const Color(
+        0xff14140A,
+      ).withValues(alpha: AppPalette.isDark ? 0.4 : 0.12),
+      blurRadius: 24,
+      offset: const Offset(0, -4),
     ),
   ];
 }
 
-/// Motion durations. Roughly half the app's previous values — the old timings
-/// read as sluggish.
+/// Motion durations and easing, Noor's.
 abstract final class AppMotion {
-  static const Duration fast = Duration(milliseconds: 120);
-  static const Duration base = Duration(milliseconds: 200);
+  static const Duration fast = Duration(milliseconds: 150);
+  static const Duration base = Duration(milliseconds: 220);
+  static const Duration sheet = Duration(milliseconds: 250);
   static const Duration slow = Duration(milliseconds: 320);
 
-  static const Curve curve = Curves.easeOutCubic;
+  static const Curve curve = Cubic(0.2, 0.8, 0.2, 1);
 }
 
-/// Text colours for use on top of a gradient card.
+/// Text colours.
 abstract final class AppText {
+  /// On a brand-filled card ([cardDecoration]).
   static const Color onSurface = Colors.white;
-  static Color get onSurfaceMuted => Colors.white.withValues(alpha: 0.72);
+  static Color get onSurfaceMuted => Colors.white.withValues(alpha: 0.78);
 
-  /// Text colours for use on the plain page background.
+  /// On the hero block ([heroDecoration]).
+  static Color get onHero => AppColors.onHero;
+  static Color get onHeroMuted => AppColors.onHero2;
+
+  /// On the page and on plain cards.
   static Color get onPage => rbluedark;
-  static Color get onPageMuted =>
-      rbluedark.withValues(alpha: AppPalette.isDark ? 0.62 : 0.55);
+  static Color get onPageMuted => AppColors.ink3;
 }
 
-/// Page backgrounds. A single off-white, not the three different whites the
-/// screens used to pick between; a deep navy-black in dark mode.
+/// Page and card colours, from [AppColors].
 abstract final class AppSurface {
-  static Color get page =>
-      AppPalette.isDark ? const Color(0xff0E1120) : const Color(0xffF6F7FB);
-  static Color get card =>
-      AppPalette.isDark ? const Color(0xff1A1E31) : Colors.white;
+  static Color get page => AppColors.bg;
+  static Color get card => AppColors.surface;
 
   /// A step up from [card], for fields and pressed states on a card.
-  static Color get raised =>
-      AppPalette.isDark ? const Color(0xff252A40) : const Color(0xffF2F3F8);
+  static Color get raised => AppColors.surface2;
 
   /// Hairline dividers and outlines.
-  static Color get line => AppPalette.isDark
-      ? Colors.white.withValues(alpha: 0.08)
-      : rbluedark.withValues(alpha: 0.06);
+  static Color get line => AppColors.line;
 }
 
 extension ColorShade on Color {
@@ -141,14 +169,16 @@ extension ColorShade on Color {
   /// lowered only as far as it takes white text to reach
   /// [kMinWhiteTextContrast], so hue and saturation are kept and colours
   /// that already pass are left alone.
-  Color get seedForWhiteText {
-    if (contrastWithWhite >= kMinWhiteTextContrast) return this;
+  Color get seedForWhiteText => darkenedForWhite(kMinWhiteTextContrast);
+
+  /// This colour, darkened only as far as white text on it reaches [ratio].
+  Color darkenedForWhite(double ratio) {
+    if (contrastWithWhite >= ratio) return this;
     final hsl = HSLColor.fromColor(this);
     double lo = 0, hi = hsl.lightness;
     for (var i = 0; i < 16; i++) {
       final mid = (lo + hi) / 2;
-      if (hsl.withLightness(mid).toColor().contrastWithWhite >=
-          kMinWhiteTextContrast) {
+      if (hsl.withLightness(mid).toColor().contrastWithWhite >= ratio) {
         lo = mid;
       } else {
         hi = mid;
@@ -165,72 +195,60 @@ extension ColorShade on Color {
 /// WCAG level for bold and large text, which tile and card labels are.
 const double kMinWhiteTextContrast = 3.0;
 
-/// The card recipe: a solid colour deepening into a darker shade of itself.
-///
-/// Replaces the old translucent-tint-plus-contrasting-border look, which is
-/// what gave cards their unfinished feel.
-abstract final class AppGradient {
-  static LinearGradient forSeed(Color seed) {
-    final base = seed.seedForWhiteText;
-    return LinearGradient(
-      colors: [base, base.darkenBy(0.14)],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    );
-  }
+/// White body text on a fill: WCAG AA for normal text.
+const double kBodyWhiteTextContrast = 4.5;
 
-  /// A neutral surface for unselected states — flat, no border.
-  static LinearGradient get neutral => LinearGradient(
-    colors: [AppSurface.card, AppSurface.raised],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
+/// Flat fills. Noor draws flat surfaces with one hero block per screen and
+/// no gradient cards, so neither does this app any more.
+abstract final class AppFill {
+  /// [seed], darkened only as far as white text on it needs.
+  static Color forSeed(Color seed) => seed.seedForWhiteText;
+
+  /// A neutral surface for unselected states.
+  static Color get neutral => AppSurface.card;
 }
 
 /// The home screen's category tiles, by age group
 /// (0 little kids, 1 older kids, 2 grown ups).
 ///
-/// Little kids get solid, softly graded tiles with white text. Older kids and
-/// grown ups share a quieter look: a light fill of the colour, a stronger
-/// border of it, and dark text.
+/// Little kids get coloured tiles, alternating Noor's soft brand blue and
+/// soft gold; older kids and grown ups plain cards with a hairline. Both
+/// with ink text: Noor puts no white text on light fills.
 abstract final class CategoryPalette {
   static bool isVivid(int ageGroup) => ageGroup == 0;
 
-  static BoxDecoration tileDecoration(Color seed, int ageGroup) {
+  static BoxDecoration tileDecoration(int index, int ageGroup) {
     if (isVivid(ageGroup)) {
-      // Not lightened afterwards: that would undo the contrast it was
-      // darkened to.
-      final base = seed.seedForWhiteText;
       return BoxDecoration(
-        gradient: LinearGradient(
-          colors: [base, base.darkenBy(0.09)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: index.isEven ? AppColors.primarySoft : AppColors.accentSoft,
         borderRadius: AppRadius.cardAll,
-        boxShadow: AppElevation.card,
       );
     }
     return BoxDecoration(
-      color: seed.withValues(alpha: AppPalette.isDark ? 0.18 : 0.3),
+      color: AppSurface.card,
       borderRadius: AppRadius.cardAll,
-      border: Border.all(
-        color: seed.withValues(alpha: AppPalette.isDark ? 0.45 : 0.5),
-        width: 1.5,
-      ),
+      border: Border.all(color: AppSurface.line),
     );
   }
 
   /// Label and fallback-icon colour for a tile.
-  static Color contentColor(int ageGroup) =>
-      isVivid(ageGroup) ? AppText.onSurface : rtext;
+  static Color contentColor(int index, int ageGroup) {
+    if (!isVivid(ageGroup)) return rtext;
+    return index.isEven ? AppColors.primaryInk : AppColors.accentInk;
+  }
 }
 
-/// The one decoration every card in the app uses.
+/// A card filled with a colour, white text on it: the brand cards.
 BoxDecoration cardDecoration(Color seed, {double? radius}) => BoxDecoration(
-  gradient: AppGradient.forSeed(seed),
+  color: AppFill.forSeed(seed),
   borderRadius: BorderRadius.circular(radius ?? AppRadius.card),
-  boxShadow: AppElevation.card,
+);
+
+/// The screen's one hero block (the next-prayer card), with
+/// [AppText.onHero] text on it.
+BoxDecoration heroDecoration({double? radius}) => BoxDecoration(
+  color: AppColors.hero,
+  borderRadius: BorderRadius.circular(radius ?? AppRadius.lg),
 );
 
 /// A plain white card, for lists where a coloured card would be noise.
@@ -238,9 +256,7 @@ BoxDecoration plainCardDecoration({double? radius}) => BoxDecoration(
   color: AppSurface.card,
   borderRadius: BorderRadius.circular(radius ?? AppRadius.card),
   // Shadows barely show on a dark page, so a hairline edges the card there.
-  border: AppPalette.isDark
-      ? Border.all(color: Colors.white.withValues(alpha: 0.05))
-      : null,
+  border: AppPalette.isDark ? Border.all(color: AppSurface.line) : null,
   boxShadow: AppElevation.card,
 );
 
@@ -268,18 +284,41 @@ SystemUiOverlayStyle get kAppOverlayStyle => SystemUiOverlayStyle(
 ThemeData buildAppTheme() {
   final bool dark = AppPalette.isDark;
   final String? font = AppFonts.current;
-  final scheme =
-      ColorScheme.fromSeed(
-        seedColor: kBrand,
-        brightness: dark ? Brightness.dark : Brightness.light,
-      ).copyWith(
-        // Text buttons and sliders draw in primary, so it is the readable
-        // ink shade rather than the light brand blue itself.
-        primary: dark ? kBrandInkDark : kBrandInk,
-        onPrimary: dark ? const Color(0xFF06344A) : Colors.white,
-        surface: AppSurface.card,
-        onSurface: rtext,
-      );
+  // From Noor's roles, not ColorScheme.fromSeed: a seed scheme invents
+  // tints Noor does not have. Text buttons and sliders draw in primary, so
+  // it is the ink shade of the brand blue.
+  final scheme = ColorScheme(
+    brightness: dark ? Brightness.dark : Brightness.light,
+    primary: AppColors.primaryInk,
+    onPrimary: dark ? AppColors.bg : Colors.white,
+    primaryContainer: AppColors.primarySoft,
+    onPrimaryContainer: AppColors.primaryInk,
+    secondary: AppColors.accent,
+    onSecondary: dark ? AppColors.bg : const Color(0xff1E1300),
+    secondaryContainer: AppColors.accentSoft,
+    onSecondaryContainer: AppColors.accentInk,
+    tertiary: AppColors.good,
+    onTertiary: dark ? AppColors.bg : Colors.white,
+    error: AppColors.bad,
+    onError: dark ? AppColors.bg : Colors.white,
+    errorContainer: AppColors.badSoft,
+    onErrorContainer: AppColors.bad,
+    surface: AppSurface.card,
+    onSurface: rtext,
+    onSurfaceVariant: AppColors.ink2,
+    surfaceContainerLowest: AppSurface.card,
+    surfaceContainerLow: AppSurface.card,
+    surfaceContainer: AppSurface.card,
+    surfaceContainerHigh: AppSurface.raised,
+    surfaceContainerHighest: AppSurface.raised,
+    outline: AppColors.ink3,
+    outlineVariant: AppSurface.line,
+    shadow: Colors.black,
+    scrim: AppColors.scrim,
+    inverseSurface: AppColors.ink,
+    onInverseSurface: AppColors.bg,
+    inversePrimary: AppColors.primary,
+  );
 
   final theme = ThemeData(
     useMaterial3: true,
@@ -300,37 +339,38 @@ ThemeData buildAppTheme() {
       centerTitle: true,
       iconTheme: IconThemeData(color: rbluedark),
       titleTextStyle: TextStyle(
-        fontFamily: font,
+        fontFamily: AppFonts.display ?? font,
         fontFamilyFallback: AppFonts.fallback,
         color: rbluedark,
-        fontSize: 20,
-        fontWeight: FontWeight.bold,
+        fontSize: AppType.h2,
+        fontWeight: AppType.displayWeight,
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: AppSurface.card,
       surfaceTintColor: Colors.transparent,
       titleTextStyle: TextStyle(
-        fontFamily: font,
+        fontFamily: AppFonts.display ?? font,
         fontFamilyFallback: AppFonts.fallback,
         color: rbluedark,
-        fontSize: 20,
-        fontWeight: FontWeight.bold,
+        fontSize: AppType.h2,
+        fontWeight: AppType.displayWeight,
       ),
       contentTextStyle: TextStyle(
         color: rtext,
-        fontSize: 14,
+        fontSize: AppType.body,
         fontFamily: font,
         fontFamilyFallback: AppFonts.fallback,
       ),
       shape: RoundedRectangleBorder(borderRadius: AppRadius.cardAll),
     ),
     bottomSheetTheme: BottomSheetThemeData(
+      modalBarrierColor: AppColors.scrim,
       backgroundColor: AppSurface.card,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppRadius.card),
+          top: Radius.circular(AppRadius.sheet),
         ),
       ),
     ),
@@ -344,8 +384,10 @@ ThemeData buildAppTheme() {
       thumbColor: const WidgetStatePropertyAll(Colors.white),
       trackColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected)
-            ? kBrand
-            : (dark ? const Color(0xFF3A3F57) : Colors.grey.shade400),
+            ? brandFill
+            : (dark
+                  ? const Color(0xFF3A3F57)
+                  : AppColors.ink3.withValues(alpha: 0.45)),
       ),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
@@ -358,7 +400,7 @@ ThemeData buildAppTheme() {
     ),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? kBrand : null,
+        (s) => s.contains(WidgetState.selected) ? brandFill : null,
       ),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: rbluedark),
@@ -402,9 +444,69 @@ ThemeData buildAppTheme() {
       },
     ),
   );
-  if (font == null) return theme;
-  return theme.copyWith(
-    textTheme: AppFonts.raiseHeights(theme.textTheme, font),
-    primaryTextTheme: AppFonts.raiseHeights(theme.primaryTextTheme, font),
+  final textTheme = AppType.apply(theme.textTheme, ink: rtext);
+  final primaryTextTheme = AppType.apply(
+    theme.primaryTextTheme,
+    ink: Colors.white,
   );
+  if (font == null) {
+    return theme.copyWith(
+      textTheme: textTheme,
+      primaryTextTheme: primaryTextTheme,
+    );
+  }
+  return theme.copyWith(
+    textTheme: AppFonts.raiseHeights(textTheme, font),
+    primaryTextTheme: AppFonts.raiseHeights(primaryTextTheme, font),
+  );
+}
+
+/// Noor's type scale (src/theme/tokens.ts, px at text scale 1), on
+/// Material's text roles. Display roles take Noor's rounded-skin weight,
+/// Nunito 800.
+abstract final class AppType {
+  static const double hero = 40.5;
+  static const double display = 31.5;
+  static const double h1 = 26.25;
+  static const double title = 21.75;
+  static const double h2 = 19.5;
+  static const double heading = 15.9;
+  static const double body = 15;
+  static const double small = 13;
+  static const double caption = 12.75;
+  static const double label = 12.3;
+  static const double eyebrow = 11.1;
+
+  /// Nunito 800 on the rounded skins, EB Garamond 500 on the others.
+  static FontWeight get displayWeight =>
+      AppPalette.rounded ? FontWeight.w800 : FontWeight.w500;
+
+  static TextTheme apply(TextTheme base, {required Color ink}) {
+    TextStyle? s(TextStyle? t, double size, FontWeight weight) =>
+        t?.copyWith(fontSize: size, fontWeight: weight, color: ink);
+    // Headings in the display face (EB Garamond on the classic skins).
+    TextStyle? d(TextStyle? t, double size) => t?.copyWith(
+      fontSize: size,
+      fontWeight: displayWeight,
+      color: ink,
+      fontFamily: AppFonts.display ?? t.fontFamily,
+    );
+    return base.copyWith(
+      displayLarge: d(base.displayLarge, hero),
+      displayMedium: d(base.displayMedium, display),
+      displaySmall: d(base.displaySmall, h1),
+      headlineLarge: d(base.headlineLarge, h1),
+      headlineMedium: d(base.headlineMedium, title),
+      headlineSmall: d(base.headlineSmall, h2),
+      titleLarge: d(base.titleLarge, h2),
+      titleMedium: s(base.titleMedium, heading, FontWeight.w700),
+      titleSmall: s(base.titleSmall, body, FontWeight.w700),
+      bodyLarge: s(base.bodyLarge, body, FontWeight.w400),
+      bodyMedium: s(base.bodyMedium, body, FontWeight.w400),
+      bodySmall: s(base.bodySmall, small, FontWeight.w400),
+      labelLarge: s(base.labelLarge, caption, FontWeight.w700),
+      labelMedium: s(base.labelMedium, label, FontWeight.w600),
+      labelSmall: s(base.labelSmall, eyebrow, FontWeight.w700),
+    );
+  }
 }

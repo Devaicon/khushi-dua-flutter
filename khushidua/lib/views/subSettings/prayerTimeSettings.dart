@@ -5,6 +5,7 @@ import '../../constants/colors.dart';
 import '../../constants/theme.dart';
 import '../../controllers/prayerSettingsController.dart';
 import '../../helpers/hijriDate.dart';
+import '../../helpers/prayerMethods.dart';
 import '../../widgets/sunPathView.dart';
 import '../../constants/fonts.dart';
 
@@ -28,10 +29,32 @@ class PrayerTimeSettings extends StatelessWidget {
                 icon: Icons.calculate_rounded,
                 title: "Calculation Method".tr,
                 subtitle: "The authority whose angles set Fajr and Isha".tr,
-                child: _Dropdown(
-                  selected: settings.method,
-                  options: PrayerSettingsController.methods,
-                  onChanged: settings.setMethod,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _Dropdown(
+                      selected: settings.method,
+                      options: PrayerSettingsController.methods,
+                      onChanged: settings.setMethod,
+                    ),
+                    // Auto alone does not say which method the times use.
+                    if (settings.method == kAutoMethod) ...[
+                      const SizedBox(height: AppSpace.md),
+                      Text(
+                        "Auto uses the usual method where you are: @method"
+                            .trParams({
+                              'method': PrayerSettingsController
+                                  .methods[settings.autoMethod]!
+                                  .tr,
+                            }),
+                        style: TextStyle(
+                          color: AppText.onPageMuted,
+                          fontSize: 12,
+                          height: AppFonts.height(1.4),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpace.lg),
@@ -144,10 +167,10 @@ class _SettingCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(AppSpace.sm),
                 decoration: BoxDecoration(
-                  gradient: AppGradient.forSeed(const Color(0xFF5C6BC0)),
+                  color: AppColors.primarySoft,
                   borderRadius: AppRadius.smAll,
                 ),
-                child: Icon(icon, color: Colors.white, size: 20),
+                child: Icon(icon, color: AppColors.primaryInk, size: 20),
               ),
               const SizedBox(width: AppSpace.md),
               Expanded(
@@ -203,7 +226,7 @@ class _Dropdown extends StatelessWidget {
         vertical: AppSpace.xs,
       ),
       decoration: BoxDecoration(
-        color: rbluedark.withValues(alpha: 0.05),
+        color: AppColors.primarySoft,
         borderRadius: AppRadius.smAll,
       ),
       child: DropdownButtonHideUnderline(
@@ -212,13 +235,15 @@ class _Dropdown extends StatelessWidget {
           isExpanded: true,
           icon: Icon(
             Icons.expand_more_rounded,
-            color: Colors.grey.shade400,
+            color: AppColors.ink3.withValues(alpha: 0.6),
             size: 22,
           ),
           dropdownColor: AppSurface.card,
           borderRadius: AppRadius.cardAll,
           menuMaxHeight: 420,
-          style: TextStyle(
+          // On the theme's body style: a dropdown's style replaces the
+          // inherited one, so the app font would otherwise be lost.
+          style: Theme.of(context).textTheme.bodyMedium!.copyWith(
             color: AppText.onPage,
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -252,9 +277,9 @@ class _Dropdown extends StatelessWidget {
                     ),
                     if (value == selected) ...[
                       const SizedBox(width: AppSpace.sm),
-                      const Icon(
+                      Icon(
                         Icons.check_rounded,
-                        color: Color(0xFF2E9E5B),
+                        color: AppColors.good,
                         size: 18,
                       ),
                     ],
@@ -297,9 +322,7 @@ class _StyleOption extends StatelessWidget {
         curve: AppMotion.curve,
         padding: const EdgeInsets.all(AppSpace.sm),
         decoration: BoxDecoration(
-          color: selected
-              ? rbluedark.withValues(alpha: 0.06)
-              : Colors.transparent,
+          color: selected ? AppColors.primarySoft : Colors.transparent,
           borderRadius: AppRadius.smAll,
           border: Border.all(
             color: selected ? rbluedark : rbluedark.withValues(alpha: 0.12),
@@ -315,7 +338,7 @@ class _StyleOption extends StatelessWidget {
                 vertical: AppSpace.sm,
               ),
               alignment: Alignment.center,
-              decoration: cardDecoration(kBrand, radius: AppRadius.sm),
+              decoration: cardDecoration(brandFill, radius: AppRadius.sm),
               child: style == 'sun'
                   ? SunPathView(
                       now: DateTime(2000, 1, 1, 10, 30),

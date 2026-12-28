@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:khushidua/controllers/categoryController.dart';
 import '../../constants/colors.dart';
+import '../../constants/fonts.dart';
 import '../../constants/theme.dart';
 
 import '../../animations/fadeInAnimationBTT.dart';
@@ -129,8 +130,9 @@ class _SearchScreenState extends State<SearchScreen> {
                     "Explore Duas".tr,
                     style: TextStyle(
                       color: rtext,
+                      fontFamily: AppFonts.display,
                       fontSize: 22,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: AppType.displayWeight,
                     ),
                   ),
                 ),
@@ -167,7 +169,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 style: TextStyle(color: rbluedark, fontWeight: FontWeight.w500),
                 decoration: InputDecoration(
                   hintText: "Search by name or dua number".tr,
-                  hintStyle: TextStyle(color: Colors.grey.withOpacity(0.5)),
+                  hintStyle: TextStyle(color: AppColors.ink3.withValues(alpha: 0.5)),
                   prefixIcon: Icon(
                     Icons.search_rounded,
                     color: rbluedark,
@@ -175,9 +177,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.close_rounded,
-                            color: Colors.grey,
+                            color: AppColors.ink3,
                             size: 20,
                           ),
                           onPressed: () {
@@ -414,7 +416,7 @@ class _SearchScreenState extends State<SearchScreen> {
         const SizedBox(height: 8),
         Text(
           "Try different keywords".tr,
-          style: TextStyle(color: Colors.grey.withOpacity(0.6)),
+          style: TextStyle(color: AppColors.ink3.withValues(alpha: 0.6)),
         ),
       ],
     );
@@ -484,10 +486,11 @@ class _SearchScreenState extends State<SearchScreen> {
                           )
                         : Text(
                             '$number',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
+                              fontFamily: AppFonts.display,
                               fontSize: 20,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: AppType.displayWeight,
                             ),
                           ),
                   ),
@@ -562,7 +565,7 @@ class _DonatePill extends StatelessWidget {
             vertical: AppSpace.sm,
           ),
           decoration: BoxDecoration(
-            gradient: AppGradient.forSeed(kDonateSeed),
+            color: AppFill.forSeed(kDonateSeed),
             borderRadius: AppRadius.pillAll,
             boxShadow: AppElevation.card,
           ),

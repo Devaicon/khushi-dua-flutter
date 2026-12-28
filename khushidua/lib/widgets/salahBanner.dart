@@ -60,7 +60,7 @@ class _SalahBannerState extends State<SalahBanner> {
           margin: EdgeInsets.only(top: widget.topGap, bottom: widget.bottomGap),
           padding: const EdgeInsets.all(AppSpace.lg),
           decoration: BoxDecoration(
-            gradient: AppGradient.forSeed(kBrand),
+            color: AppFill.forSeed(kBrand),
             borderRadius: BorderRadius.circular(18),
           ),
           child: Row(

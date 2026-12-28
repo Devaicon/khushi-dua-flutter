@@ -4,9 +4,12 @@ import 'package:prayers_times/prayers_times.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/hijriDate.dart';
+import 'appearanceController.dart';
+import '../helpers/prayerMethods.dart';
 
 /// How prayer times are calculated: the calculation method and the juristic
-/// method (madhab) for Asr. Also the adjustment to the Islamic date, which
+/// method (madhab) for Asr. The methods are the Noor Jumuah app's (see
+/// helpers/prayerMethods.dart), with "Auto" as the default. Also the adjustment to the Islamic date, which
 /// sits on the same settings screen.
 ///
 /// Changed on the Prayer Times settings screen, which opens from both the
@@ -17,26 +20,26 @@ class PrayerSettingsController extends GetxController {
   static const _kCardStyle = 'nextPrayerCardStyle';
   static const _kHijriOffset = 'hijriOffset';
   static const _kCountryCode = 'lastCountryCode';
+  static const _kAutoMethod = 'lastAutoMethod';
 
-  static const String defaultMethod = 'karachi';
+  /// Readers who never picked a method, existing ones included, get Auto.
+  static const String defaultMethod = kAutoMethod;
   static const String defaultMadhab = 'shafi';
   static const String defaultCardStyle = 'progress';
   static const String autoHijriOffset = 'auto';
 
-  /// Stored value → label, in the order the picker lists them. The stored
-  /// values are the names the app has always saved, so existing choices
-  /// carry over.
-  static const Map<String, String> methods = {
-    'egyptian': 'Egyptian General Authority of Survey',
-    'karachi': 'University of Islamic Sciences, Karachi',
-    'ummAlQura': 'Umm al-Qura University, Makkah',
-    'northAmerica': 'Islamic Society of North America',
-    'muslimWorldLeague': 'Muslim World League',
-    'turkey': 'Presidency of Religious Affairs, Turkey',
+  /// Stored value → label, in the order the picker lists them: Auto, then
+  /// every method in Noor's order. The six methods the app had before keep
+  /// the names it has always saved, so existing choices carry over.
+  static final Map<String, String> methods = {
+    kAutoMethod: 'Auto (recommended)',
+    for (final e in kPrayerMethods.entries) e.key: e.value.label,
   };
 
+  /// The two ways Asr is reckoned. The stored values are the ones the app
+  /// has always saved.
   static const Map<String, String> madhabs = {
-    'shafi': 'Shafi, Maliki, Hanbali',
+    'shafi': "Standard (Shafi'i, Maliki, Hanbali)",
     'hanafi': 'Hanafi',
   };
 
@@ -58,7 +61,21 @@ class PrayerSettingsController extends GetxController {
   };
 
   String _method = defaultMethod;
+
+  /// The reader's choice, which may be [kAutoMethod].
   String get method => _method;
+
+  /// What Auto last resolved to where the reader was located, kept so the
+  /// settings screen can name it on the next launch before the location
+  /// comes back. Karachi, the app's old default, until then.
+  String _autoMethod = 'karachi';
+  String get autoMethod => _autoMethod;
+
+  /// Label for the method in effect, e.g. under the prayer times. Auto's
+  /// pick is marked as such.
+  String get effectiveMethodLabel => _method == kAutoMethod
+      ? '@method (auto)'.trParams({'method': methods[_autoMethod]!.tr})
+      : methods[_method]!.tr;
 
   String _madhab = defaultMadhab;
   String get madhab => _madhab;
@@ -119,12 +136,15 @@ class PrayerSettingsController extends GetxController {
         ? prefs.getString(_kHijriOffset)!
         : autoHijriOffset;
     _countryCode = prefs.getString(_kCountryCode);
+    final auto = prefs.getString(_kAutoMethod);
+    if (kPrayerMethods.containsKey(auto)) _autoMethod = auto!;
     _loaded = true;
     update();
   }
 
-  /// A method that is no longer offered (Singapore was, once) falls back to
-  /// the default rather than leaving the picker without a selection.
+  /// A method that is no longer offered (Singapore was, once), or none at
+  /// all, falls back to Auto rather than leaving the picker without a
+  /// selection.
   static String normaliseMethod(String? stored) =>
       methods.containsKey(stored) ? stored! : defaultMethod;
 
@@ -158,6 +178,10 @@ class PrayerSettingsController extends GetxController {
     update();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kHijriOffset, value);
+    // A day either way can start or end Ramadan or Eid, and their themes.
+    if (Get.isRegistered<AppearanceController>()) {
+      await Get.find<AppearanceController>().refreshSeason();
+    }
   }
 
   /// Records the ISO country code of the reader's location.
@@ -170,20 +194,73 @@ class PrayerSettingsController extends GetxController {
     await prefs.setString(_kCountryCode, code);
   }
 
-  /// Fresh parameters for the current choices. A new object every call: the
-  /// package's parameters are mutable, and the madhab is set on them.
-  PrayerCalculationParameters get parameters {
-    final params = switch (_method) {
+  /// Records where the reader is, which decides Auto's pick. Called by the
+  /// prayer screen before it works out the times.
+  Future<void> setLocation(double lat, double lng) async {
+    final auto = nearestPresetCity(lat, lng).method;
+    if (auto == _autoMethod) return;
+    _autoMethod = auto;
+    update();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kAutoMethod, auto);
+  }
+
+  /// Fresh parameters for the current choices at a place. A new object
+  /// every call: the package's parameters are mutable.
+  PrayerCalculationParameters parametersAt(double lat, double lng) =>
+      parametersFor(
+        resolvePrayerMethod(_method, lat: lat, lng: lng),
+        madhab: _madhab,
+      );
+
+  /// The day's prayer times at a place, as the app shows them.
+  ///
+  /// Rounded to the nearest minute, as Noor's times and printed timetables
+  /// are. The package's `precision: true` keeps the seconds instead, and the
+  /// times were shown cut down to the minute, up to a minute early.
+  static PrayerTimes timesOn(
+    DateTime date, {
+    required Coordinates at,
+    required PrayerCalculationParameters parameters,
+    required String timezone,
+  }) => PrayerTimes(
+    coordinates: at,
+    calculationParameters: parameters,
+    precision: false,
+    locationName: timezone,
+    dateTime: date,
+  );
+
+  /// Parameters for a stored method value (not Auto) and madhab.
+  ///
+  /// Fajr and Isha come from the method's angles, as in Noor. Methods the
+  /// package also has start from its preset, so they keep the small
+  /// Dhuhr/Maghrib adjustments the app has always applied. Fajr and Isha
+  /// are capped to a portion of the night where twilight never ends (angle
+  /// / 60 of it), Noor's high-latitude rule.
+  static PrayerCalculationParameters parametersFor(
+    String method, {
+    required String madhab,
+  }) {
+    final m = kPrayerMethods[method] ?? kPrayerMethods['karachi']!;
+    final params = switch (method) {
       'egyptian' => PrayerCalculationMethod.egyptian(),
       'ummAlQura' => PrayerCalculationMethod.ummAlQura(),
       'northAmerica' => PrayerCalculationMethod.northAmerica(),
       'muslimWorldLeague' => PrayerCalculationMethod.muslimWorldLeague(),
       'turkey' => PrayerCalculationMethod.turkey(),
-      _ => PrayerCalculationMethod.karachi(),
+      'dubai' => PrayerCalculationMethod.dubai(),
+      'tehran' => PrayerCalculationMethod.tehran(),
+      'karachi' => PrayerCalculationMethod.karachi(),
+      _ => PrayerCalculationParameters(method, m.fajrAngle, 0),
     };
-    params.madhab = _madhab == 'hanafi'
-        ? PrayerMadhab.hanafi
-        : PrayerMadhab.shafi;
+    params
+      ..fajrAngle = m.fajrAngle
+      ..ishaAngle = m.ishaAngle ?? 0
+      ..ishaInterval = m.ishaMinutes ?? 0
+      ..maghribAngle = m.maghribAngle
+      ..highLatitudeRule = HighLatitudeRule.twilightAngle
+      ..madhab = madhab == 'hanafi' ? PrayerMadhab.hanafi : PrayerMadhab.shafi;
     return params;
   }
 }
