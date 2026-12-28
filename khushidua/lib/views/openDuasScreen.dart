@@ -353,7 +353,7 @@ class _ReadingOptionsSheet extends StatelessWidget {
               ),
               Row(
                 children: [
-                  const Icon(Icons.text_decrease_rounded, color: rhint),
+                  Icon(Icons.text_decrease_rounded, color: rhint),
                   Expanded(
                     child: Slider(
                       value: theme.textSize,
@@ -364,7 +364,7 @@ class _ReadingOptionsSheet extends StatelessWidget {
                       onChanged: theme.setTextSize,
                     ),
                   ),
-                  const Icon(Icons.text_increase_rounded, color: rhint),
+                  Icon(Icons.text_increase_rounded, color: rhint),
                 ],
               ),
               SwitchListTile(
@@ -981,7 +981,7 @@ class _DuaTileState extends State<DuaTile> {
                               "Recording this Arabic text:",
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey[600],
+                                color: AppColors.ink3,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -1023,7 +1023,7 @@ class _DuaTileState extends State<DuaTile> {
                             fontSize: 12,
                             color: dialogIsRecording
                                 ? Colors.red
-                                : Colors.grey[600],
+                                : AppColors.ink3,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -1089,9 +1089,9 @@ class _DuaTileState extends State<DuaTile> {
                         valueColor: AlwaysStoppedAnimation<Color>(_recordInk),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         "Processing your recitation...",
-                        style: TextStyle(fontSize: 16, color: Colors.grey),
+                        style: TextStyle(fontSize: 16, color: AppColors.ink3),
                       ),
                     ],
 
@@ -1167,9 +1167,9 @@ class _DuaTileState extends State<DuaTile> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         "Ready to record",
-                        style: TextStyle(fontSize: 16, color: Colors.grey),
+                        style: TextStyle(fontSize: 16, color: AppColors.ink3),
                       ),
                     ],
                   ],
@@ -1511,7 +1511,7 @@ class _DuaTileState extends State<DuaTile> {
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: _isSharing
-                                  ? [Colors.grey, Colors.grey.shade400]
+                                  ? [AppColors.ink3, AppColors.ink3.withValues(alpha: 0.6)]
                                   : [
                                       kBrand,
                                       kBrandInk,
@@ -1829,7 +1829,7 @@ class _DuaTileState extends State<DuaTile> {
             child: _ActionButton(
               icon: isPlaying ? Icons.stop_rounded : Icons.play_arrow_rounded,
               label: (isPlaying ? "Stop" : "Listen").tr,
-              color: hasAudio ? accent : Colors.grey,
+              color: hasAudio ? accent : AppColors.ink3,
               filled: true,
               onTap: hasAudio
                   ? () => Get.find<AudioController>().toggleAudio(
@@ -1858,7 +1858,7 @@ class _DuaTileState extends State<DuaTile> {
                 return _ActionButton(
                   icon: Icons.mic_none_rounded,
                   label: "Practice".tr,
-                  color: enabled ? accent : Colors.grey,
+                  color: enabled ? accent : AppColors.ink3,
                   onTap: enabled
                       ? _openRecordingDialog
                       : () => Get.snackbar(
@@ -1991,8 +1991,8 @@ class _DuaTileState extends State<DuaTile> {
     // without one it stays greyed out and inert. Missing benefits are still
     // being written, so it says "Coming soon" rather than "None", which would
     // read as the dua having no virtues.
-    final Color labelColor = hasBenefits ? rtext : Colors.grey;
-    final Color iconColor = hasBenefits ? accentColor : Colors.grey;
+    final Color labelColor = hasBenefits ? rtext : AppColors.ink3;
+    final Color iconColor = hasBenefits ? accentColor : AppColors.ink3;
 
     return Column(
       children: [
@@ -2025,13 +2025,13 @@ class _DuaTileState extends State<DuaTile> {
                     isExpanded
                         ? Icons.keyboard_arrow_up_rounded
                         : Icons.keyboard_arrow_down_rounded,
-                    color: Colors.grey,
+                    color: AppColors.ink3,
                     size: 20,
                   )
                 else
                   Text(
                     "Coming soon".tr,
-                    style: const TextStyle(color: Colors.grey, fontSize: 11),
+                    style: TextStyle(color: AppColors.ink3, fontSize: 11),
                   ),
               ],
             ),

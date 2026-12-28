@@ -173,7 +173,7 @@ class _AudioDownloadSettingsState extends State<AudioDownloadSettings> {
               Container(
                 padding: const EdgeInsets.all(AppSpace.sm),
                 decoration: BoxDecoration(
-                  gradient: AppGradient.forSeed(seed),
+                  color: AppFill.forSeed(seed),
                   borderRadius: AppRadius.smAll,
                 ),
                 child: Icon(icon, color: Colors.white, size: 22),

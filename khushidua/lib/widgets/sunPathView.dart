@@ -10,7 +10,8 @@ const Color _kSun = Color(0xFFFFC107);
 /// The sun's place in today's sky, for the next-prayer card: a hill from
 /// sunrise to sunset with the sun on it, and the two times beneath.
 ///
-/// Drawn for a dark surface (the card's navy).
+/// White by default, for a brand-filled card; the next-prayer hero block
+/// passes its ink colours.
 class SunPathView extends StatelessWidget {
   const SunPathView({
     super.key,
@@ -19,7 +20,17 @@ class SunPathView extends StatelessWidget {
     required this.sunset,
     this.showTimes = true,
     this.height = 64,
+    this.ink = Colors.white,
+    this.mutedInk,
+    this.sun = _kSun,
   });
+
+  /// Lines, marks, the moon and the times.
+  final Color ink;
+
+  /// The Sunrise and Sunset labels; [AppText.onSurfaceMuted] if null.
+  final Color? mutedInk;
+  final Color sun;
 
   final DateTime now;
   final DateTime sunrise;
@@ -42,7 +53,12 @@ class SunPathView extends StatelessWidget {
         SizedBox(
           height: height,
           child: CustomPaint(
-            painter: SunPathPainter(x: position.x, isDay: position.isDay),
+            painter: SunPathPainter(
+              x: position.x,
+              isDay: position.isDay,
+              ink: ink,
+              sun: sun,
+            ),
           ),
         ),
         if (showTimes) ...[
@@ -65,15 +81,18 @@ class SunPathView extends StatelessWidget {
       children: [
         Text(
           DateFormat('h:mm a').format(at),
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: ink,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
         ),
         Text(
           label,
-          style: TextStyle(color: AppText.onSurfaceMuted, fontSize: 11),
+          style: TextStyle(
+            color: mutedInk ?? AppText.onSurfaceMuted,
+            fontSize: 11,
+          ),
         ),
       ],
     );
@@ -81,11 +100,18 @@ class SunPathView extends StatelessWidget {
 }
 
 class SunPathPainter extends CustomPainter {
-  SunPathPainter({required this.x, required this.isDay});
+  SunPathPainter({
+    required this.x,
+    required this.isDay,
+    this.ink = Colors.white,
+    this.sun = _kSun,
+  });
 
   /// The sun's place across the path, 0–1.
   final double x;
   final bool isDay;
+  final Color ink;
+  final Color sun;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -113,7 +139,7 @@ class SunPathPainter extends CustomPainter {
       Offset(0, horizon),
       Offset(size.width, horizon),
       Paint()
-        ..color = Colors.white.withValues(alpha: 0.22)
+        ..color = ink.withValues(alpha: 0.22)
         ..strokeWidth = 1,
     );
 
@@ -125,15 +151,15 @@ class SunPathPainter extends CustomPainter {
     // Night either side, faint; the hill brighter.
     canvas.drawPath(
       pathBetween(0, SunPath.riseX),
-      line..color = Colors.white.withValues(alpha: 0.15),
+      line..color = ink.withValues(alpha: 0.15),
     );
     canvas.drawPath(
       pathBetween(SunPath.setX, 1),
-      line..color = Colors.white.withValues(alpha: 0.15),
+      line..color = ink.withValues(alpha: 0.15),
     );
     canvas.drawPath(
       pathBetween(SunPath.riseX, SunPath.setX),
-      line..color = Colors.white.withValues(alpha: 0.32),
+      line..color = ink.withValues(alpha: 0.32),
     );
 
     // The part of the day already gone: a warm fill under the hill and the
@@ -151,16 +177,10 @@ class SunPathPainter extends CustomPainter {
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              _kSun.withValues(alpha: 0.35),
-              _kSun.withValues(alpha: 0.02),
-            ],
+            colors: [sun.withValues(alpha: 0.35), sun.withValues(alpha: 0.02)],
           ).createShader(Rect.fromLTRB(0, top, size.width, horizon)),
       );
-      canvas.drawPath(
-        pathBetween(SunPath.riseX, travelled),
-        line..color = _kSun,
-      );
+      canvas.drawPath(pathBetween(SunPath.riseX, travelled), line..color = sun);
     }
 
     // Sunrise and sunset marks on the horizon.
@@ -168,32 +188,32 @@ class SunPathPainter extends CustomPainter {
       canvas.drawCircle(
         Offset(px * size.width, horizon),
         3,
-        Paint()..color = Colors.white.withValues(alpha: 0.7),
+        Paint()..color = ink.withValues(alpha: 0.7),
       );
     }
 
-    final Offset sun = point(x);
+    final Offset sunAt = point(x);
     if (isDay) {
       canvas.drawCircle(
-        sun,
+        sunAt,
         sunRadius * 2.2,
         Paint()
-          ..color = _kSun.withValues(alpha: 0.35)
+          ..color = sun.withValues(alpha: 0.35)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
       );
-      canvas.drawCircle(sun, sunRadius, Paint()..color = _kSun);
+      canvas.drawCircle(sunAt, sunRadius, Paint()..color = sun);
     } else {
       // Below the horizon: a crescent moon, cut out of a disc so it works
       // on any background.
-      final Rect bounds = Rect.fromCircle(center: sun, radius: sunRadius + 2);
+      final Rect bounds = Rect.fromCircle(center: sunAt, radius: sunRadius + 2);
       canvas.saveLayer(bounds, Paint());
       canvas.drawCircle(
-        sun,
+        sunAt,
         sunRadius - 1,
-        Paint()..color = Colors.white.withValues(alpha: 0.8),
+        Paint()..color = ink.withValues(alpha: 0.8),
       );
       canvas.drawCircle(
-        sun + const Offset(sunRadius * 0.45, -sunRadius * 0.35),
+        sunAt + const Offset(sunRadius * 0.45, -sunRadius * 0.35),
         sunRadius - 1,
         Paint()..blendMode = BlendMode.dstOut,
       );
@@ -202,5 +222,6 @@ class SunPathPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(SunPathPainter old) => old.x != x || old.isDay != isDay;
+  bool shouldRepaint(SunPathPainter old) =>
+      old.x != x || old.isDay != isDay || old.ink != ink || old.sun != sun;
 }

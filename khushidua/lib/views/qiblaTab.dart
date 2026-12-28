@@ -188,7 +188,7 @@ class _QiblaTabState extends State<QiblaTab> {
           Container(
             padding: const EdgeInsets.all(AppSpace.xl),
             decoration: BoxDecoration(
-              color: rbluedark.withValues(alpha: 0.06),
+              color: AppColors.primarySoft,
               shape: BoxShape.circle,
             ),
             child: Icon(

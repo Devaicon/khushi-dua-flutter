@@ -893,7 +893,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                                 vertical: 3,
                               ),
                               decoration: BoxDecoration(
-                                color: rbluedark.withValues(alpha: 0.08),
+                                color: AppColors.primarySoft,
                                 borderRadius: AppRadius.pillAll,
                               ),
                               child: Text(
@@ -923,7 +923,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
       icon: Icon(icon, size: 26),
       color: rbluedark,
       style: IconButton.styleFrom(
-        backgroundColor: rbluedark.withValues(alpha: 0.05),
+        backgroundColor: AppColors.primarySoft,
       ),
     );
   }
@@ -942,7 +942,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpace.xl - 4),
-      decoration: cardDecoration(kBrand),
+      // The screen's one hero block, as in Noor.
+      decoration: heroDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -952,8 +953,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
                 child: Text(
                   "NEXT PRAYER".tr,
                   style: TextStyle(
-                    color: AppText.onSurfaceMuted,
-                    fontSize: 11,
+                    color: AppText.onHeroMuted,
+                    fontSize: AppType.eyebrow,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.5,
                   ),
@@ -966,24 +967,24 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     vertical: AppSpace.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
+                    color: AppText.onHero.withValues(alpha: 0.08),
                     borderRadius: AppRadius.pillAll,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.schedule_rounded,
-                        color: Colors.white,
+                        color: AppText.onHero,
                         size: 13,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         DateFormat('h:mm a').format(at),
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: AppText.onHero,
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
@@ -1000,10 +1001,10 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   _nextPrayerName.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
+                  style: TextStyle(
+                    color: AppText.onHero,
+                    fontSize: AppType.h1,
+                    fontWeight: AppType.displayWeight,
                   ),
                 ),
               ),
@@ -1015,7 +1016,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     fontFamily: AppFonts.quran,
                     fontFamilyFallback: AppFonts.fallback,
                     fontSize: 22,
-                    color: AppText.onSurfaceMuted,
+                    color: AppText.onHeroMuted,
                   ),
                 ),
               ],
@@ -1024,18 +1025,21 @@ class _PrayerScreenState extends State<PrayerScreen> {
           const SizedBox(height: AppSpace.md),
           Text(
             formatDuration(_timeToNextPrayer),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 34,
-              fontWeight: FontWeight.w300,
-              letterSpacing: 1,
+            style: TextStyle(
+              color: AppText.onHero,
+              fontSize: AppType.hero,
+              fontWeight: AppType.displayWeight,
+              letterSpacing: 0.5,
               // Digits of one width, so the countdown does not jitter.
               fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
           Text(
             "remaining until Adhan".tr,
-            style: TextStyle(color: AppText.onSurfaceMuted, fontSize: 12),
+            style: TextStyle(
+              color: AppText.onHeroMuted,
+              fontSize: AppType.caption,
+            ),
           ),
           const SizedBox(height: AppSpace.md),
           // The bar, or the sun's place in the sky, as chosen in the Prayer
@@ -1053,6 +1057,9 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     now: DateTime.now(),
                     sunrise: sunrise,
                     sunset: sunset,
+                    ink: AppText.onHero,
+                    mutedInk: AppText.onHeroMuted,
+                    sun: AppColors.accent,
                   ),
                 );
               }
@@ -1061,8 +1068,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
                 child: LinearProgressIndicator(
                   value: _prayerProgress,
                   minHeight: 4,
-                  backgroundColor: Colors.white.withValues(alpha: 0.15),
-                  valueColor: const AlwaysStoppedAnimation(Colors.white),
+                  backgroundColor: AppText.onHero.withValues(alpha: 0.12),
+                  valueColor: const AlwaysStoppedAnimation(AppColors.primary),
                 ),
               );
             },
@@ -1107,7 +1114,7 @@ class _NextPrayerSkeleton extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.xl - 4),
         decoration: BoxDecoration(
           color: AppSurface.card,
-          borderRadius: AppRadius.cardAll,
+          borderRadius: AppRadius.lgAll,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1116,7 +1123,7 @@ class _NextPrayerSkeleton extends StatelessWidget {
             SizedBox(height: AppSpace.sm),
             SkeletonBox(width: 140, height: 34, radius: 8),
             SizedBox(height: AppSpace.md),
-            SkeletonBox(width: 170, height: 40, radius: 10),
+            SkeletonBox(width: 190, height: 52, radius: 10),
             SizedBox(height: 2),
             SkeletonBox(width: 120, height: 13, radius: 6),
             SizedBox(height: AppSpace.md),
@@ -1213,7 +1220,7 @@ class _NamazTileState extends State<NamazTile> {
           ),
           decoration: BoxDecoration(
             color: isNext
-                ? rbluedark.withValues(alpha: 0.06)
+                ? AppColors.primarySoft
                 : Colors.transparent,
             borderRadius: AppRadius.smAll,
           ),
@@ -1223,7 +1230,7 @@ class _NamazTileState extends State<NamazTile> {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: isNext ? brandFill : rbluedark.withValues(alpha: 0.06),
+                  color: isNext ? brandFill : AppColors.primarySoft,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -1325,7 +1332,7 @@ class _NamazTileState extends State<NamazTile> {
             thickness: 1,
             indent: 66,
             endIndent: AppSpace.lg,
-            color: rbluedark.withValues(alpha: 0.05),
+            color: AppColors.primarySoft,
           ),
       ],
     );

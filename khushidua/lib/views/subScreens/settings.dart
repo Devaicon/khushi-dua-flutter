@@ -301,7 +301,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           rows: [
                             _SettingsRow(
                               icon: Icons.notifications_rounded,
-                              seed: const Color(0xFF7E57C2),
                               title: "Notifications".tr,
                               subtitle: "View or delete notifications".tr,
                               onTap: () => Get.to(
@@ -311,7 +310,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             _SettingsRow(
                               icon: Icons.schedule_rounded,
-                              seed: const Color(0xFF3949AB),
                               title: "Prayer Times".tr,
                               subtitle: "Calculation and juristic method".tr,
                               onTap: () => Get.to(
@@ -321,14 +319,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             _SettingsRow(
                               icon: Icons.download_rounded,
-                              seed: const Color(0xFF26A69A),
                               title: "Downloads".tr,
                               subtitle: "Audio Downloads".tr,
                               onTap: downloadSettings,
                             ),
                             _SettingsRow(
                               icon: Icons.translate_rounded,
-                              seed: const Color(0xFF5C6BC0),
                               title: "Language".tr,
                               subtitle: "Change app language".tr,
                               trailing: _buildLanguageDropdown(
@@ -337,7 +333,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             _SettingsRow(
                               icon: Icons.dark_mode_rounded,
-                              seed: const Color(0xFF455A64),
                               title: "Appearance".tr,
                               subtitle: "Light, dark or match your phone".tr,
                               trailing: GetBuilder<AppearanceController>(
@@ -350,7 +345,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             _SettingsRow(
                               icon: Icons.font_download_rounded,
-                              seed: const Color(0xFF00897B),
                               title: "Arabic font".tr,
                               subtitle: "Style of the dua text".tr,
                               trailing: GetBuilder<ThemeController>(
@@ -368,7 +362,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           rows: [
                             _SettingsRow(
                               icon: Icons.wb_twilight_rounded,
-                              seed: const Color(0xFFFFA726),
                               title: "Azkar Reminders".tr,
                               subtitle: "Morning and evening Azkar".tr,
                               status: reminders.azkarEnabled,
@@ -376,7 +369,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             _SettingsRow(
                               icon: Icons.mosque_rounded,
-                              seed: const Color(0xFF42A5F5),
                               title: "Salah Reminders".tr,
                               subtitle: "Get notified at prayer times".tr,
                               status: reminders.salahEnabled,
@@ -386,7 +378,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             if (reminders.supportAllowed)
                               _SettingsRow(
                                 icon: Icons.favorite_rounded,
-                                seed: kDonateSeed,
+                                accent: true,
                                 title: "Support reminder".tr,
                                 subtitle: "A weekly reminder to donate".tr,
                                 trailing: Switch(
@@ -414,28 +406,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               _SettingsRow(
                                 icon: Icons.volunteer_activism_rounded,
                                 image: const LearningSoulsLogo(size: 32),
-                                seed: kDonateSeed,
+                                accent: true,
                                 title: "Donate".tr,
                                 subtitle: "Support LearningSouls".tr,
                                 onTap: openDonate,
                               ),
                             _SettingsRow(
                               icon: Icons.ios_share_rounded,
-                              seed: const Color(0xFFEC407A),
                               title: "Share".tr,
                               subtitle: "Share with friends".tr,
                               onTap: shareApp,
                             ),
                             _SettingsRow(
                               icon: Icons.mail_rounded,
-                              seed: const Color(0xFF26A69A),
                               title: "Feedback".tr,
                               subtitle: "Send us an email".tr,
                               onTap: sendFeedback,
                             ),
                             _SettingsRow(
                               icon: Icons.menu_book_rounded,
-                              seed: const Color(0xFF8D6E63),
                               title: "References".tr,
                               subtitle: "Sources and credits".tr,
                               onTap: () =>
@@ -443,7 +432,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             _SettingsRow(
                               icon: Icons.privacy_tip_rounded,
-                              seed: const Color(0xFF78909C),
                               title: "Terms & Privacy".tr,
                               subtitle: "Terms of use and privacy policy".tr,
                               onTap: openTermsAndPrivacy,
@@ -457,7 +445,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           rows: [
                             _SettingsRow(
                               icon: Icons.upload_file_rounded,
-                              seed: const Color(0xFF00897B),
                               title: "Export settings".tr,
                               subtitle:
                                   "Save your settings and progress to a file"
@@ -466,7 +453,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             _SettingsRow(
                               icon: Icons.download_for_offline_rounded,
-                              seed: const Color(0xFF5E35B1),
                               title: "Import settings".tr,
                               subtitle: "Restore from a backup file".tr,
                               onTap: importSettings,
@@ -506,13 +492,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
         isDense: true,
         icon: Icon(
           Icons.expand_more_rounded,
-          color: Colors.grey.shade400,
+          color: AppColors.ink3.withValues(alpha: 0.6),
           size: 22,
         ),
         dropdownColor: AppSurface.card,
         borderRadius: AppRadius.cardAll,
         menuMaxHeight: 420,
-        style: TextStyle(color: AppText.onPageMuted, fontSize: 13),
+        // On the theme's body style: a dropdown's style replaces the
+        // inherited one, so the app font would otherwise be lost.
+        style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+          color: AppText.onPageMuted,
+          fontSize: 13,
+        ),
         // The closed button shows just the flag and name; the menu adds a
         // check against the current choice.
         selectedItemBuilder: (context) => [
@@ -565,12 +556,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
         isDense: true,
         icon: Icon(
           Icons.expand_more_rounded,
-          color: Colors.grey.shade400,
+          color: AppColors.ink3.withValues(alpha: 0.6),
           size: 22,
         ),
         dropdownColor: AppSurface.card,
         borderRadius: AppRadius.cardAll,
-        style: TextStyle(color: AppText.onPageMuted, fontSize: 13),
+        // On the theme's body style: a dropdown's style replaces the
+        // inherited one, so the app font would otherwise be lost.
+        style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+          color: AppText.onPageMuted,
+          fontSize: 13,
+        ),
         selectedItemBuilder: (context) => [
           for (final label in options.values)
             Align(
@@ -797,7 +793,7 @@ class _SettingsGroup extends StatelessWidget {
                     height: 1,
                     thickness: 1,
                     indent: 68,
-                    color: Colors.black.withValues(alpha: 0.05),
+                    color: AppSurface.line,
                   ),
                 rows[i],
               ],
@@ -813,7 +809,7 @@ class _SettingsRow extends StatelessWidget {
   const _SettingsRow({
     required this.icon,
     this.image,
-    required this.seed,
+    this.accent = false,
     required this.title,
     required this.subtitle,
     this.onTap,
@@ -825,7 +821,8 @@ class _SettingsRow extends StatelessWidget {
 
   /// Shown in place of [icon], such as a logo.
   final Widget? image;
-  final Color seed;
+  /// Soft gold rather than soft blue, for the donation rows.
+  final bool accent;
   final String title;
   final String subtitle;
 
@@ -853,11 +850,17 @@ class _SettingsRow extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                gradient: AppGradient.forSeed(seed),
+                color: accent ? AppColors.accentSoft : AppColors.primarySoft,
                 borderRadius: AppRadius.smAll,
               ),
               alignment: Alignment.center,
-              child: image ?? Icon(icon, color: AppText.onSurface, size: 20),
+              child:
+                  image ??
+                  Icon(
+                    icon,
+                    color: accent ? AppColors.accentInk : AppColors.primaryInk,
+                    size: 20,
+                  ),
             ),
             const SizedBox(width: AppSpace.md + 2),
             Expanded(
@@ -891,14 +894,14 @@ class _SettingsRow extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: status!
                       ? const Color(0xFF2E9E5B)
-                      : Colors.grey.shade400,
+                      : AppColors.ink3.withValues(alpha: 0.6),
                 ),
               ),
             const SizedBox(width: AppSpace.sm),
             trailing ??
                 Icon(
                   Icons.chevron_right_rounded,
-                  color: Colors.grey.shade400,
+                  color: AppColors.ink3.withValues(alpha: 0.6),
                   size: 22,
                 ),
           ],

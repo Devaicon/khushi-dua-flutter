@@ -7,13 +7,15 @@ import 'package:khushidua/constants/theme.dart';
 void main() {
   tearDown(() => Get.locale = null);
 
-  test('Arabic and Urdu get their own fonts, other languages the default',
+  test('Arabic and Urdu get their own fonts, Latin languages Nunito',
       () {
     expect(AppFonts.forLanguage('Arabic'), AppFonts.arabic);
     expect(AppFonts.forLanguage('Urdu'), AppFonts.urdu);
-    expect(AppFonts.forLanguage('English'), isNull);
+    expect(AppFonts.forLanguage('English'), AppFonts.ui);
+    expect(AppFonts.forLanguage('Russian'), AppFonts.ui);
+    expect(AppFonts.forLanguage('Hindi'), isNull);
     expect(AppFonts.forLanguage('Sindhi'), isNull);
-    expect(AppFonts.forLanguage(null), isNull);
+    expect(AppFonts.forLanguage(null), AppFonts.ui);
   });
 
   test('line heights are raised only as far as the font needs', () {

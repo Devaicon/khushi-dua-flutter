@@ -30,23 +30,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final List<Color> colors = [
-    Color(0xFF64B5F6), // Blue
-    Color(0xFFF06292), // Pink
-    Color(0xFF4DB6AC), // Teal
-    // Amber rather than lemon yellow: a pure yellow has to go olive before
-    // white text reads on it, while amber deepens to gold.
-    Color(0xFFFFCA28), // Amber
-    Color(0xFFFFB74D), // Orange
-    Color(0xFFE57373), // Red
-    Color(0xFFAED581), // Light Green
-    Color(0xFFBA68C8), // Purple
-    Color(0xFF4DD0E1), // Cyan
-    Color(0xFF90A4AE), // Blue Grey
-    Color(0xFF7986CB), // Indigo
-    Color(0xFFFF8A65), // Deep Orange
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -119,9 +102,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                     .clamp(0, 8)
                                     .toDouble(),
                                 child: CategoryTile(
-                                  colors[index % colors.length],
+                                  // The colour the category screen is tinted
+                                  // with, matching the tile's fill.
+                                  index.isEven ? kBrand : AppColors.accent,
                                   category,
                                   ageGroup: themeController.selectedAgeGroup,
+                                  index: index,
                                 ),
                               );
                             }, childCount: filteredCategories.length),
@@ -293,15 +279,15 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Row(
         children: [
           Expanded(
-            child: _buildAgeTab("Little Kids".tr, 0, themeController, rpink),
+            child: _buildAgeTab("Little Kids".tr, 0, themeController),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: _buildAgeTab("Older Kids".tr, 1, themeController, rblue),
+            child: _buildAgeTab("Older Kids".tr, 1, themeController),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: _buildAgeTab("Grown ups".tr, 2, themeController, rgreen),
+            child: _buildAgeTab("Grown ups".tr, 2, themeController),
           ),
         ],
       ),
@@ -312,7 +298,6 @@ class _HomeScreenState extends State<HomeScreen> {
     String title,
     int index,
     ThemeController themeController,
-    Color color,
   ) {
     bool isSelected = themeController.selectedAgeGroup == index;
     double screenWidth = MediaQuery.of(context).size.width;
@@ -330,12 +315,12 @@ class _HomeScreenState extends State<HomeScreen> {
           horizontal: horizontalPadding,
           vertical: verticalPadding,
         ),
+        // Noor's segmented look: the chosen tab filled with the brand blue,
+        // the others plain.
         decoration: BoxDecoration(
-          gradient: isSelected
-              ? AppGradient.forSeed(color)
-              : AppGradient.neutral,
+          color: isSelected ? AppColors.primary : AppFill.neutral,
           borderRadius: AppRadius.pillAll,
-          boxShadow: AppElevation.card,
+          boxShadow: isSelected ? null : AppElevation.card,
         ),
         // Shrinks a label too long for its third of the row, as some
         // translations are, rather than cutting it off.
@@ -395,7 +380,11 @@ class CategoryTile extends StatefulWidget {
     this.categoryModel, {
     super.key,
     this.ageGroup = 0,
+    this.index = 0,
   });
+
+  /// Its place in the grid: little kids' tiles alternate two fills.
+  final int index;
 
   @override
   State<CategoryTile> createState() => _CategoryTileState();
@@ -444,7 +433,7 @@ class _CategoryTileState extends State<CategoryTile>
         child: Container(
           padding: const EdgeInsets.all(AppSpace.sm),
           decoration: CategoryPalette.tileDecoration(
-            widget.color,
+            widget.index,
             widget.ageGroup,
           ),
           child: Column(
@@ -459,6 +448,7 @@ class _CategoryTileState extends State<CategoryTile>
                   fallback: (context) => Icon(
                     Icons.category_rounded,
                     color: CategoryPalette.contentColor(
+                      widget.index,
                       widget.ageGroup,
                     ).withValues(alpha: 0.7),
                     size: iconSize * 0.8,
@@ -476,7 +466,7 @@ class _CategoryTileState extends State<CategoryTile>
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: CategoryPalette.contentColor(widget.ageGroup),
+                  color: CategoryPalette.contentColor(widget.index, widget.ageGroup),
                   fontWeight: FontWeight.bold,
                   fontSize: 11,
                   height: AppFonts.height(1.15),

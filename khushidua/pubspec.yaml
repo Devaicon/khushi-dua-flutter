@@ -100,3 +100,15 @@ flutter:
         - asset: assets/fonts/NotoNaskhArabic-Regular.ttf
         - asset: assets/fonts/NotoNaskhArabic-Bold.ttf
           weight: 700
+    # Nunito (SIL OFL, see assets/fonts/OFL-Nunito.txt), the interface font
+    # for Latin and Cyrillic languages: the rounded face of the Noor Jumuah
+    # app's Ocean Blue skin, copied from its @expo-google-fonts/nunito.
+    - family: ui
+      fonts:
+        - asset: assets/fonts/Nunito-Regular.ttf
+        - asset: assets/fonts/Nunito-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Nunito-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Nunito-ExtraBold.ttf
+          weight: 800

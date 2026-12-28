@@ -14,6 +14,25 @@ abstract final class AppFonts {
   static const String arabic = 'arabic';
   static const String urdu = 'urdu';
 
+  /// Nunito, the interface font for languages in Latin or Cyrillic script,
+  /// as in the Noor Jumuah app's Ocean Blue skin. Chinese and Japanese use
+  /// it too, for their Latin letters and digits; their own characters come
+  /// from the system font, as in Noor.
+  static const String ui = 'ui';
+
+  /// Languages whose script Nunito lacks. They keep the system font, which
+  /// draws Latin and their own script in one matching face.
+  static const Set<String> _systemFontLanguages = {
+    'Bengali',
+    'Gujarati',
+    'Hindi',
+    'Marathi',
+    'Punjabi',
+    'Sindhi',
+    'Tamil',
+    'Telugu',
+  };
+
   /// Noto Naskh Arabic, for the few characters [arabic] and [urdu] lack
   /// (digits, alef wasla, tatweel in Urdu), so they never come from
   /// whatever font the device happens to have.
@@ -148,14 +167,15 @@ abstract final class AppFonts {
   static const double arabicMinHeight = 2.0;
 
   /// The family for text in [language] (a name such as 'Urdu', as stored in
-  /// UserController.selectedLanguage), or null for the default font.
+  /// UserController.selectedLanguage), or null for the system font.
   static String? forLanguage(String? language) => switch (language) {
     'Urdu' => urdu,
     'Arabic' => arabic,
-    _ => null,
+    _ when _systemFontLanguages.contains(language) => null,
+    _ => ui,
   };
 
-  /// The family for the app's current language, or null for the default.
+  /// The family for the app's current language, or null for the system font.
   static String? get current => forLanguage(Get.locale?.languageCode);
 
   static double? minHeightOf(String? family) => switch (family) {
